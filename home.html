@@ -433,43 +433,38 @@
 
       const client = window.supabase.createClient(HOME_SUPABASE_URL, HOME_SUPABASE_KEY);
 
-      // Try the public discovery view first, then the profiles table.
-      const sources = ["discoverable_profiles", "profiles"];
-      let rows = null;
+      // Public directory view: never query the protected profiles table from this page.
+      // The SQL setup file creates this view and grants anon/authenticated SELECT access.
+      let collected = [];
+      let offset = 0;
       let lastError = null;
 
-      for (const table of sources) {
-        let collected = [];
-        let offset = 0;
-        let failed = false;
-        while (true) {
-          const result = await client.from(table)
-            .select("id,display_name,full_name,username,country,profile_photo,created_at")
-            .order("created_at", { ascending: false, nullsFirst: false })
-            .range(offset, offset + 499);
-          if (result.error) {
-            lastError = result.error;
-            failed = true;
-            break;
-          }
-          const batch = result.data || [];
-          collected = collected.concat(batch);
-          if (batch.length < 500) break;
-          offset += 500;
-        }
-        if (!failed) {
-          rows = collected;
+      while (true) {
+        const result = await client.from("public_member_profiles")
+          .select("id,display_name,full_name,username,country,profile_photo,created_at")
+          .order("created_at", { ascending: false, nullsFirst: false })
+          .range(offset, offset + 499);
+
+        if (result.error) {
+          lastError = result.error;
           break;
         }
+
+        const batch = result.data || [];
+        collected = collected.concat(batch);
+        if (batch.length < 500) break;
+        offset += 500;
       }
 
-      if (rows === null) {
-        console.error("Mubeezi profile loading failed:", lastError);
+      if (lastError) {
+        console.error("Mubeezi public profile loading failed:", lastError);
         grid.innerHTML = "";
-        status.textContent = "Supabase is refusing access to the profiles. In Supabase, allow SELECT for anon/authenticated users on the public discoverable_profiles view (or the public profile columns in profiles) and check its RLS policies. Database access error: " +
-          (lastError?.message || "Unknown error");
+        status.textContent = "Public member profiles are not configured yet. Run the SQL in supabase-public-profiles.sql in your Supabase SQL Editor, then refresh this page. Database error: " +
+          (lastError.message || "Unknown error");
         return;
       }
+
+      const rows = collected;
 
       if (!rows.length) {
         grid.innerHTML = "";

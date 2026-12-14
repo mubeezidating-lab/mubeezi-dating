@@ -33,8 +33,9 @@ footer{text-align:center;color:#888;font-size:12px;padding:25px}
 <div class="card"><h2>Expired Premium members</h2><div class="number" id="expired">—</div><p class="note">Premium records whose expiry date has passed.</p></div>
 <div class="card"><h2>6-month Premium members</h2><div class="number" id="sixMonth">—</div><p class="note">Currently active six-month plans.</p></div>
 <div class="card"><h2>Yearly Premium members</h2><div class="number" id="yearly">—</div><p class="note">Currently active yearly plans.</p></div>
-<div class="card untracked"><h2>App installations</h2><div class="number">Not tracked</div><p class="note">Install tracking has not been connected to the website/Android app yet.</p></div>
-<div class="card untracked"><h2>Signed-out members</h2><div class="number">Not tracked</div><p class="note">A signed-out session is not stored as a member status. Sign-out event tracking must be added to measure this.</p></div>
+<div class="card"><h2>App installations</h2><div class="number" id="installations">—</div><p class="note">Recorded web-app installations reported by supported browsers.</p></div>
+<div class="card"><h2>Signed-out members</h2><div class="number" id="signedOut">—</div><p class="note">Unique member accounts with at least one recorded sign-out.</p></div>
+<div class="card"><h2>Sign-out events</h2><div class="number" id="signOutEvents">—</div><p class="note">Total recorded sign-out actions.</p></div>
 </section>
 </main>
 <footer>Private administrator area. Keep this page and your administrator account credentials confidential.</footer>
@@ -56,6 +57,7 @@ async function loadStats(){
   put("total",data.total_members);put("free",data.free_members);put("premium",data.premium_members);
   put("active",data.active_members);put("blocked",data.blocked_members);put("expired",data.expired_members);
   put("sixMonth",data.six_month_members);put("yearly",data.yearly_members);
+  put("installations",data.app_installations);put("signedOut",data.signed_out_members);put("signOutEvents",data.sign_out_events);
   grid.hidden=false;statusBox.textContent="Administrator verified. Statistics updated: "+new Date().toLocaleString()+".";
 }
 document.getElementById("refreshButton").addEventListener("click",loadStats);

@@ -273,6 +273,7 @@
   <a class="btn btn-primary" href="discover.html">Discover</a>
   <a class="btn btn-primary inbox-link" href="inbox.html" id="myInboxButton">My Inbox <span class="inbox-badge" id="inboxUnreadBadge" hidden>0</span></a>
   <a class="btn btn-primary" href="premium.html">Premium</a>
+  <a class="btn btn-primary" href="admin.html" id="adminToolsButton" hidden>Admin</a>
   <a class="btn btn-primary" href="register.html" id="myAccountButton">My Account</a>
 </nav>
       </div>
@@ -348,6 +349,8 @@
           if (!error) {
             visitorIsSignedIn = !!data?.session;
             visitorUserId = data?.session?.user?.id || null;
+            const adminButton = document.getElementById("adminToolsButton");
+            if (adminButton) adminButton.hidden = visitorUserId !== "40e7b132-230d-42cf-ac05-e24ad2253c6d";
           }
         }
       } catch (error) {

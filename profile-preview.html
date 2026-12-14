@@ -467,7 +467,7 @@
       gallery.innerHTML =
         '<p class="bio">No additional photos available.</p>';
     } else {
-      validPhotos.slice(0, 6).forEach(url => {
+      validPhotos.slice(0, 2).forEach(url => {
         const img = document.createElement("img");
         img.src = url;
         img.alt = "Member photo";

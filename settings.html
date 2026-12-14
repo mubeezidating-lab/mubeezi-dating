@@ -108,6 +108,8 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const statusBox = document.getElementById("status");
 const saveButton = document.getElementById("saveButton");
+const notificationStatus=document.getElementById("notificationSettingsStatus");
+const notificationDefaults={likes:true,matches:true,messages:true,account:true,sound:true,browser:true};
 
 let currentUser = null;
 
@@ -134,7 +136,7 @@ async function loadSettings() {
 
         const { data, error } = await db
             .from("profiles")
-            .select("profile_visible,online_status,read_receipts")
+            .select("profile_visible,online_status,read_receipts,notification_preferences")
             .eq("id", currentUser.id)
             .maybeSingle();
 
@@ -156,6 +158,14 @@ async function loadSettings() {
         document.getElementById("readReceipts").checked =
             data.read_receipts ?? true;
 
+        const prefs={...notificationDefaults,...(data.notification_preferences||{})};
+        document.getElementById("notifyLikes").checked=prefs.likes;
+        document.getElementById("notifyMatches").checked=prefs.matches;
+        document.getElementById("notifyMessages").checked=prefs.messages;
+        document.getElementById("notifyAccount").checked=prefs.account;
+        document.getElementById("notifySound").checked=prefs.sound;
+        document.getElementById("notifyBrowser").checked=prefs.browser;
+        notificationStatus.textContent="Notification preferences loaded.";
         showStatus("Your settings are ready.");
 
     } catch (error) {
@@ -199,6 +209,24 @@ saveButton.addEventListener("click", async () => {
     } finally {
         saveButton.disabled = false;
     }
+});
+
+document.getElementById("saveNotificationsButton").addEventListener("click",async()=>{
+ if(!currentUser)return;
+ const preferences={
+  likes:document.getElementById("notifyLikes").checked,
+  matches:document.getElementById("notifyMatches").checked,
+  messages:document.getElementById("notifyMessages").checked,
+  account:document.getElementById("notifyAccount").checked,
+  sound:document.getElementById("notifySound").checked,
+  browser:document.getElementById("notifyBrowser").checked
+ };
+ const button=document.getElementById("saveNotificationsButton");button.disabled=true;
+ notificationStatus.textContent="Saving notification preferences...";
+ const {error}=await db.from("profiles").update({notification_preferences:preferences}).eq("id",currentUser.id);
+ button.disabled=false;
+ notificationStatus.textContent=error?"Could not save: "+error.message:"Notification preferences saved successfully.";
+ notificationStatus.className="status "+(error?"error":"success");
 });
 
 document.getElementById("logoutButton").addEventListener("click", async () => {

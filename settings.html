@@ -92,7 +92,7 @@ button:disabled{opacity:.6}
 </div>
 </div>
 
-<div class="card">
+<div class="card" id="memberSignOutCard">
 <h2>Sign Out</h2>
 <p>Sign out of your Mubeezi Dating account on this device.</p>
 <button id="logoutButton" class="danger">Sign Out</button>
@@ -124,6 +124,7 @@ async function loadSettings() {
         if (sessionError) throw sessionError;
 
         currentUser = sessionData.session?.user;
+        if (currentUser?.id === "40e7b132-230d-42cf-ac05-e24ad2253c6d") document.getElementById("memberSignOutCard").hidden = true;
 
         if (!currentUser) {
             location.href = "login.html";

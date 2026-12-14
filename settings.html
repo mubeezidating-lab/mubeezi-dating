@@ -124,12 +124,13 @@ async function loadSettings() {
         if (sessionError) throw sessionError;
 
         currentUser = sessionData.session?.user;
-        if (currentUser?.id === "40e7b132-230d-42cf-ac05-e24ad2253c6d") document.getElementById("memberSignOutCard").hidden = true;
-
         if (!currentUser) {
             location.href = "login.html";
             return;
         }
+
+        const { data: isAdmin } = await db.rpc("mubeezi_admin_check");
+        if (isAdmin === true) document.getElementById("memberSignOutCard").remove();
 
         const { data, error } = await db
             .from("profiles")

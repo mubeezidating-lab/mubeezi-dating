@@ -109,13 +109,14 @@ async function enableAlerts(){
    alertsEnabled=Boolean(notificationPreferences.sound||notificationPreferences.browser);playNotificationSound();
   }
   let message="";
-  if("Notification"in window){
+  if("Notification"in window && notificationPreferences.browser){
    if(Notification.permission==="default"){
     const permission=await Notification.requestPermission();
     message=permission==="granted"?" Desktop alerts enabled.":" Desktop alerts were not allowed.";
    }else if(Notification.permission==="granted")message=" Desktop alerts enabled.";
    else message=" Desktop alerts are blocked in browser settings.";
-  }else message=" Desktop alerts are not supported by this browser.";
+  }else if(!("Notification"in window))message=" Desktop alerts are not supported by this browser.";
+  else message=" Browser alerts are disabled in Mubeezi Settings.";
   enableAlertsButton.textContent=alertsEnabled?"Alerts enabled":"Try enabling alerts again";
   setConnection("Live notifications are active. Sound is "+(alertsEnabled?"enabled.":"not enabled."),"online");
   alert("Notification settings updated."+message+(alertsEnabled?" Sound is enabled while this page is open.":""));
@@ -234,7 +235,7 @@ function subscribeToNotifications(){
    if(!notification||knownNotificationIds.has(notification.id))return;
    renderNotification(notification);statusBox.style.display="none";markAllButton.disabled=false;
    refreshNotificationPresence();
-   playNotificationSound();showDesktopNotification(notification);
+   if(notificationAllowed(notification)){playNotificationSound();showDesktopNotification(notification);}
   })
   .subscribe(state=>{
    if(state==="SUBSCRIBED")setConnection("Live notifications connected.","online");
@@ -262,6 +263,7 @@ async function start(){
   const {data,error}=await db.auth.getSession();if(error)throw error;
   currentUser=data.session&&data.session.user;
   if(!currentUser){window.location.href="login.html?next=notifications.html";return;}
+  await loadNotificationPreferences();
   await sendPresenceHeartbeat();
   heartbeatTimer=setInterval(sendPresenceHeartbeat,30000);
   await loadNotifications();

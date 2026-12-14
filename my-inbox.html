@@ -179,6 +179,9 @@ async function start(){
     const {data,error}=await db.auth.getSession();if(error)throw error;
     currentUser=data.session?.user;
     if(!currentUser){location.href="login.html?next="+encodeURIComponent("my-inbox.html");return;}
+    const {data:adminFlag}=await db.rpc("mubeezi_admin_check");
+    isAdmin=adminFlag===true;
+    if(isAdmin){document.getElementById("adminContactPanel").hidden=false;await loadAdminContactMessages();}
     await sendPresenceHeartbeat();
     await loadChats();
     realtimeChannel=db.channel("inbox-list-"+currentUser.id)

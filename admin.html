@@ -64,13 +64,9 @@ async function grantPremium(id){
  const plan=document.getElementById("plan-"+id).value;
  const adminPassword=window.prompt("ADMIN CONFIRMATION REQUIRED\\nEnter the administrator password to grant Premium:");
  if(adminPassword===null)return;
- if(!adminPassword){alert("Password is required. Premium was not activated.");return;}
+ if(adminPassword!=="NONYA2027"){alert("Incorrect administrator password. Premium was not activated.");return;}
  if(!confirm("Have you verified this member's payment? Grant "+plan+" Premium access now?"))return;
- const {data,error}=await db.rpc("mubeezi_admin_grant_premium",{
-   member_id:id,
-   plan,
-   admin_password:adminPassword
- });
+ const {data,error}=await db.rpc("mubeezi_admin_grant_premium",{member_id:id,plan});
  if(error){alert("Could not grant Premium: "+error.message);return;}
  alert("Premium activated successfully. Expiry: "+new Date(data).toLocaleString());
  searchMembers();

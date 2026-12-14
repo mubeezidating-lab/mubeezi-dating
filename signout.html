@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#d71945">
+<title>Sign Out | Mubeezi Dating</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:20px;font-family:Arial,sans-serif;background:#fff5f7;color:#292329;display:grid;place-items:center}
+.card{width:100%;max-width:430px;background:#fff;border:1px solid #f1d9e1;border-radius:18px;padding:28px;text-align:center;box-shadow:0 8px 30px #50142812}
+.mark{width:64px;height:64px;margin:0 auto 16px;border-radius:50%;background:#fde7ed;color:#d71945;display:grid;place-items:center;font-size:30px}
+h1{color:#d71945;font-size:25px;margin:0 0 10px}p{color:#777;line-height:1.6;font-size:14px}
+button,a{display:block;width:100%;padding:14px;border:0;border-radius:10px;font-size:15px;font-weight:bold;text-decoration:none;cursor:pointer;margin-top:12px}
+#signout{background:#d71945;color:#fff}#cancel{background:#fff0f4;color:#b5153a}
+#message{margin-top:14px;min-height:20px;font-size:13px;color:#b5153a;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main class="card">
+<div class="mark">↪</div>
+<h1>Sign Out</h1>
+<p id="status">You are about to sign out of your Mubeezi Dating account on this device. Your profile and messages will not be deleted.</p>
+<button id="signout" type="button">Sign Out of My Account</button>
+<a id="cancel" href="my-profile.html">Cancel — Return to My Account</a>
+<div id="message" role="status" aria-live="polite"></div>
+</main>
+<script>
+const SUPABASE_URL="https://xxtlcdvuiyrdufzvzeob.supabase.co";
+const SUPABASE_KEY="sb_publishable_KOs2uLOuyzOVLhg9H5gJJw_1pUYvlsU";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const button=document.getElementById("signout"),status=document.getElementById("status"),message=document.getElementById("message");
+(async()=>{
+ const {data,error}=await db.auth.getSession();
+ if(error){message.textContent="Unable to check your sign-in: "+error.message;button.disabled=true;return;}
+ if(!data.session){status.textContent="You are already signed out.";button.textContent="Return to Home";button.onclick=()=>location.href="home.html";}
+})();
+button.addEventListener("click",async()=>{
+ if(!confirm("Are you sure you want to sign out? Your profile and messages will remain saved."))return;
+ button.disabled=true;button.textContent="Signing out...";
+ const {error}=await db.auth.signOut();
+ if(error){message.textContent="Unable to sign out: "+error.message;button.disabled=false;button.textContent="Try Again";return;}
+ status.textContent="You have been signed out successfully.";
+ message.textContent="Returning to Mubeezi Dating...";
+ button.textContent="Signed Out";
+ setTimeout(()=>location.replace("home.html"),900);
+});
+</script>
+</body>
+</html>

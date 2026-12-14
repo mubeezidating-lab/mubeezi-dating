@@ -82,6 +82,19 @@ button:disabled{opacity:.6}
 </div>
 
 <div class="card">
+<h2>🔔 Notification Preferences</h2>
+<p class="muted">Choose which alerts Mubeezi Dating may show. Your browser or device permission must also allow notifications.</p>
+<div class="setting"><div><strong>Likes</strong><small>When someone likes your profile.</small></div><input type="checkbox" id="notifyLikes" checked></div>
+<div class="setting"><div><strong>Matches</strong><small>When you make a new match.</small></div><input type="checkbox" id="notifyMatches" checked></div>
+<div class="setting"><div><strong>Messages</strong><small>When someone sends you a message.</small></div><input type="checkbox" id="notifyMessages" checked></div>
+<div class="setting"><div><strong>Account updates</strong><small>Important account and service updates.</small></div><input type="checkbox" id="notifyAccount" checked></div>
+<div class="setting"><div><strong>Notification sound</strong><small>Play a sound while Mubeezi is open.</small></div><input type="checkbox" id="notifySound" checked></div>
+<div class="setting"><div><strong>Browser / device alerts</strong><small>Show alerts when your browser permits them.</small></div><input type="checkbox" id="notifyBrowser" checked></div>
+<button id="saveNotificationsButton" type="button">Save Notification Preferences</button>
+<div id="notificationSettingsStatus" class="status">Loading notification preferences...</div>
+</div>
+
+<div class="card">
 <h2>🔐 Privacy and Account</h2>
 <div class="links">
 <a href="blocked-members.html">Blocked Members</a>

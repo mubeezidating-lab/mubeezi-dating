@@ -26,7 +26,7 @@ footer{text-align:center;color:#777;font-size:12px;padding:20px}
 <section id="adminPanel" class="hidden">
 <div class="panel">
 <h2>Find a member</h2>
-<div class="row"><input id="search" type="search" placeholder="Search username or member name"><button id="searchBtn">Search members</button></div>
+<div class="row"><input id="search" type="search" autocomplete="off" placeholder="Type a name or username (e.g. J)"><button id="searchBtn">Search members</button></div><p class="muted">Matching members appear automatically below as you type.</p>
 <p class="muted">Search for the member whose Mobile Money payment you have verified. Confirm the username carefully before granting access.</p>
 </div>
 <div class="panel"><h2>Member accounts</h2><div id="results" class="muted">Search for a member to begin.</div></div>
@@ -79,7 +79,12 @@ async function revokePremium(id){
  searchMembers();
 }
 document.getElementById("searchBtn").addEventListener("click",searchMembers);
-document.getElementById("search").addEventListener("keydown",e=>{if(e.key==="Enter")searchMembers();});
+let searchTimer=null;
+document.getElementById("search").addEventListener("input",()=>{
+ clearTimeout(searchTimer);
+ searchTimer=setTimeout(searchMembers,250);
+});
+document.getElementById("search").addEventListener("keydown",e=>{if(e.key==="Enter"){clearTimeout(searchTimer);searchMembers();}});
 start();
 </script>
 </body>

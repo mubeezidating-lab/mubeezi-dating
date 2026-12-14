@@ -20,6 +20,7 @@
     .top-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
     .country-filter{min-width:190px;padding:10px 13px;border:1px solid var(--line);border-radius:24px;background:#fff;color:var(--dark);font-size:14px}
     .top-buttons{display:flex;gap:9px;flex-wrap:wrap}.top-buttons[hidden]{display:none}
+    .admin-tools-row{width:100%;display:flex;justify-content:flex-end;margin-top:-3px}.admin-key-link{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border:1px solid #eadde1;border-radius:50%;background:#fff;color:#6b5960;font-size:13px;text-decoration:none;opacity:.75}.admin-key-link:hover{opacity:1;background:var(--pink)}.admin-key-link[hidden]{display:none}
     .inbox-link{position:relative}.inbox-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:5px;border-radius:20px;background:#fff;color:#d71945;font-size:10px;font-weight:900;line-height:1}.inbox-badge[hidden]{display:none}
     .btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 19px;border-radius:24px;font-size:10px;font-weight:700;border:1px solid var(--red);transition:.2s}
     .btn:hover{transform:translateY(-1px)}
@@ -273,9 +274,9 @@
   <a class="btn btn-primary" href="discover.html">Discover</a>
   <a class="btn btn-primary inbox-link" href="inbox.html" id="myInboxButton">My Inbox <span class="inbox-badge" id="inboxUnreadBadge" hidden>0</span></a>
   <a class="btn btn-primary" href="premium.html">Premium</a>
-  <a class="btn btn-primary" href="admin.html" id="adminToolsButton" hidden>Admin</a>
   <a class="btn btn-primary" href="register.html" id="myAccountButton">My Account</a>
 </nav>
+        <div class="admin-tools-row"><a class="admin-key-link" href="admin.html" id="adminToolsButton" title="Administrator" aria-label="Administrator" hidden>🔑</a></div>
       </div>
     </div>
   </header>

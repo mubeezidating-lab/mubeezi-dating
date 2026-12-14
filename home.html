@@ -336,6 +336,7 @@
     const HOME_SUPABASE_URL = "https://xxtlcdvuiyrdufzvzeob.supabase.co";
     const HOME_SUPABASE_KEY = "sb_publishable_KOs2uLOuyzOVLhg9H5gJJw_1pUYvlsU";
     let visitorIsSignedIn = false;
+    let visitorUserId = null;
     let authCheckFinished = false;
     let visitorSessionPromise = null;
 
@@ -344,7 +345,10 @@
         if (window.supabase && window.supabase.createClient) {
           const authClient = window.supabase.createClient(HOME_SUPABASE_URL, HOME_SUPABASE_KEY);
           const { data, error } = await authClient.auth.getSession();
-          if (!error) visitorIsSignedIn = !!data?.session;
+          if (!error) {
+            visitorIsSignedIn = !!data?.session;
+            visitorUserId = data?.session?.user?.id || null;
+          }
         }
       } catch (error) {
         console.warn("Could not verify visitor session:", error);
@@ -464,7 +468,7 @@
         return;
       }
 
-      const rows = collected;
+      const rows = collected.filter(profile => !visitorUserId || profile.id !== visitorUserId);
 
       if (!rows.length) {
         grid.innerHTML = "";

@@ -69,9 +69,16 @@ DECLARE
   daily_message_count integer := 0;
   chat_photo_count integer := 0;
 BEGIN
+  IF auth.uid() IS NOT NULL AND auth.uid() <> NEW.sender_id THEN
+    RAISE EXCEPTION 'SENDER_ID_MUST_MATCH_SIGNED_IN_USER';
+  END IF;
+
   IF NEW.sender_id IS NULL OR NEW.recipient_id IS NULL OR NEW.sender_id = NEW.recipient_id THEN
     RAISE EXCEPTION 'INVALID_MESSAGE_PARTICIPANTS';
   END IF;
+
+  -- Serialize sends by member so two simultaneous requests cannot exceed a daily/photo limit.
+  PERFORM pg_advisory_xact_lock(hashtextextended(NEW.sender_id::text, 0));
 
   -- Preserve old conversation history, but block all new messages in either direction.
   IF EXISTS (
@@ -88,7 +95,8 @@ BEGIN
   WHERE e.user_id = NEW.sender_id;
 
   IF NEW.attachment_type IS NOT NULL THEN
-    IF NEW.attachment_type <> 'photo' OR NEW.attachment_url IS NULL OR NEW.attachment_url = '' THEN
+    IF NEW.attachment_type <> 'photo' OR NEW.attachment_url IS NULL OR NEW.attachment_url = ''
+       OR NEW.attachment_url NOT LIKE '%/storage/v1/object/public/message-photos/%' THEN
       RAISE EXCEPTION 'ONLY_PHOTO_ATTACHMENTS_ALLOWED';
     END IF;
     IF NOT sender_is_premium THEN

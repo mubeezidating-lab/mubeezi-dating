@@ -48,9 +48,9 @@ BEGIN
          p.premium_plan, p.premium_expires_at
   FROM public.profiles p
   WHERE COALESCE(search_term, '') = ''
-     OR COALESCE(p.username, '') ILIKE '%' || search_term || '%'
-     OR COALESCE(p.full_name, '') ILIKE '%' || search_term || '%'
-     OR COALESCE(p.display_name, '') ILIKE '%' || search_term || '%'
+     OR COALESCE(p.username, '') ILIKE search_term || '%'
+     OR COALESCE(p.full_name, '') ILIKE search_term || '%'
+     OR COALESCE(p.display_name, '') ILIKE search_term || '%'
   ORDER BY p.created_at DESC NULLS LAST
   LIMIT 50;
 END;

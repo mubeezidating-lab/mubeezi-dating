@@ -332,7 +332,7 @@
 
     // Public visitors can see the profile cards, but profile-area interaction
     // requires an account. Scrolling the profile grid or selecting a card
-    // sends visitors to the login page. Signed-in members continue normally.
+    // sends visitors to the account page. Signed-in members continue normally.
     const HOME_SUPABASE_URL = "https://xxtlcdvuiyrdufzvzeob.supabase.co";
     const HOME_SUPABASE_KEY = "sb_publishable_KOs2uLOuyzOVLhg9H5gJJw_1pUYvlsU";
     let visitorIsSignedIn = false;
@@ -355,7 +355,7 @@
 
     async function sendVisitorToLogin() {
       if (!authCheckFinished && visitorSessionPromise) await visitorSessionPromise;
-      if (!visitorIsSignedIn) window.location.assign("login.html");
+      if (!visitorIsSignedIn) window.location.assign("register.html");
     }
 
     // Capture clicks anywhere inside a profile card (including View Profile).
@@ -485,7 +485,7 @@
       const button = this;
       button.textContent = "Opening...";
       button.setAttribute("aria-busy", "true");
-      let destination = "login.html";
+      let destination = "register.html";
       try {
         if (window.supabase && window.supabase.createClient) {
           const client = window.supabase.createClient(HOME_SUPABASE_URL, HOME_SUPABASE_KEY);
@@ -493,7 +493,7 @@
           if (data && data.session) destination = "my-profile.html";
         }
       } catch (error) {
-        console.warn("Could not read login session; opening login page.", error);
+        console.warn("Could not read login session; opening account page.", error);
       }
       window.location.assign(new URL(destination, document.baseURI).href);
     });

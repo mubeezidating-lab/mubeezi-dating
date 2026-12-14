@@ -1,7 +1,7 @@
 -- Mubeezi Dating Admin security and Premium membership controls
 -- Run this entire file in Supabase SQL Editor.
 -- Only the administrator account UUID below can use these functions.
--- Admin account UUID: 162034cb-4dc6-4faf-b51f-1bbf04887e63
+-- Admin account UUID: 40e7b132-230d-42cf-ac05-e24ad2253c6d
 
 ALTER TABLE public.profiles
   ADD COLUMN IF NOT EXISTS is_premium boolean NOT NULL DEFAULT false,
@@ -17,7 +17,7 @@ STABLE
 SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $$
-  SELECT auth.uid() = '162034cb-4dc6-4faf-b51f-1bbf04887e63'::uuid;
+  SELECT auth.uid() = '40e7b132-230d-42cf-ac05-e24ad2253c6d'::uuid;
 $$;
 
 CREATE OR REPLACE FUNCTION public.mubeezi_admin_search_members(search_term text DEFAULT '')
@@ -38,7 +38,7 @@ SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $$
 BEGIN
-  IF auth.uid() IS DISTINCT FROM '162034cb-4dc6-4faf-b51f-1bbf04887e63'::uuid THEN
+  IF auth.uid() IS DISTINCT FROM '40e7b132-230d-42cf-ac05-e24ad2253c6d'::uuid THEN
     RAISE EXCEPTION 'Not authorized';
   END IF;
 
@@ -66,7 +66,7 @@ DECLARE
   plan_days integer;
   expiry timestamptz;
 BEGIN
-  IF auth.uid() IS DISTINCT FROM '162034cb-4dc6-4faf-b51f-1bbf04887e63'::uuid THEN
+  IF auth.uid() IS DISTINCT FROM '40e7b132-230d-42cf-ac05-e24ad2253c6d'::uuid THEN
     RAISE EXCEPTION 'Not authorized';
   END IF;
 
@@ -103,7 +103,7 @@ SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $$
 BEGIN
-  IF auth.uid() IS DISTINCT FROM '162034cb-4dc6-4faf-b51f-1bbf04887e63'::uuid THEN
+  IF auth.uid() IS DISTINCT FROM '40e7b132-230d-42cf-ac05-e24ad2253c6d'::uuid THEN
     RAISE EXCEPTION 'Not authorized';
   END IF;
 

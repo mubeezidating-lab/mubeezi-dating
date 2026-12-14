@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#d71945">
+  <link rel="manifest" href="manifest.webmanifest">
   <meta name="description" content="Discover member profiles on Mubeezi Dating.">
   <title>Mubeezi Dating | Connecting Hearts Worldwide</title>
   <style>
@@ -582,6 +583,45 @@
       status.textContent = "Could not load Supabase. The country list is available, but profiles need the database connection.";
     };
     document.head.appendChild(sdk);
+  </script>
+
+
+  <script>
+  // Count a genuine browser PWA installation when the browser reports it.
+  (function(){
+    const INSTALL_KEY = "mubeezi_installation_id";
+    function getInstallationId(){
+      let id = localStorage.getItem(INSTALL_KEY);
+      if(!id){
+        id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() :
+          "mbz-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+        localStorage.setItem(INSTALL_KEY,id);
+      }
+      return id;
+    }
+    async function recordInstallation(){
+      try{
+        if(!window.supabase || !window.supabase.createClient) return;
+        const client = window.supabase.createClient(
+          "https://xxtlcdvuiyrdufzvzeob.supabase.co",
+          "sb_publishable_KOs2uLOuyzOVLhg9H5gJJw_1pUYvlsU"
+        );
+        const platform = /android/i.test(navigator.userAgent) ? "Android PWA" :
+          (/iphone|ipad|ipod/i.test(navigator.userAgent) ? "iOS web app" : "Web PWA");
+        const {error} = await client.rpc("mubeezi_record_app_installation",{
+          p_installation_id:getInstallationId(),
+          p_platform:platform,
+          p_user_agent:navigator.userAgent.slice(0,500)
+        });
+        if(error) console.warn("Mubeezi installation tracking:",error.message);
+      }catch(error){console.warn("Mubeezi installation tracking failed:",error);}
+    }
+    window.addEventListener("appinstalled",recordInstallation);
+    if("serviceWorker" in navigator){
+      window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js")
+        .catch(error=>console.warn("Mubeezi offline support:",error)));
+    }
+  })();
   </script>
 
 </body>

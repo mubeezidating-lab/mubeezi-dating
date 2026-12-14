@@ -1,0 +1,14 @@
+{
+  "id": "/home.html",
+  "name": "Mubeezi Dating",
+  "short_name": "Mubeezi",
+  "description": "Discover people and build meaningful connections.",
+  "start_url": "/home.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fff5f7",
+  "theme_color": "#d71945",
+  "icons": [
+    {"src": "/app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}

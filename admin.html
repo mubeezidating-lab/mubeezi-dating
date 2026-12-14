@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#d71945">
+<title>Mubeezi Dating Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff5f7;color:#292929;font-family:Arial,sans-serif}
+header{background:#a91035;color:#fff;text-align:center;padding:25px 15px}header h1{margin:0;font-size:25px}header p{margin:8px 0 0}
+main{max-width:980px;margin:28px auto;padding:0 15px}.panel{background:#fff;padding:20px;border-radius:14px;box-shadow:0 3px 14px #0000000d;margin-bottom:18px}
+h2{color:#b9153d;margin-top:0}.row{display:flex;gap:10px;flex-wrap:wrap}.row input,.row select{flex:1;min-width:180px;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:15px}
+button{border:0;border-radius:8px;padding:12px 16px;background:#d71945;color:white;font-weight:bold;cursor:pointer}button.secondary{background:#555}button.danger{background:#a91035}
+#status{padding:12px;border-radius:8px;background:#fce4ec;color:#8d1230;line-height:1.5;margin-bottom:15px}
+.member{border:1px solid #f0d0d9;border-radius:10px;padding:15px;margin:12px 0}.member h3{margin:0 0 6px;color:#a91035}.muted{color:#666;font-size:13px;line-height:1.5}
+.member-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.member-controls select{padding:9px;border:1px solid #ddd;border-radius:8px}
+.hidden{display:none!important}.badge{display:inline-block;padding:4px 9px;border-radius:20px;background:#eee;font-size:12px}.active{background:#e4f5e9;color:#176b35}
+footer{text-align:center;color:#777;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header><h1>🔐 MUBEEZI DATING ADMIN</h1><p>Private Premium Membership Management</p></header>
+<main>
+<div id="status">Checking administrator access…</div>
+<section id="adminPanel" class="hidden">
+<div class="panel">
+<h2>Find a member</h2>
+<div class="row"><input id="search" type="search" placeholder="Search username or member name"><button id="searchBtn">Search members</button></div>
+<p class="muted">Search for the member whose Mobile Money payment you have verified. Confirm the username carefully before granting access.</p>
+</div>
+<div class="panel"><h2>Member accounts</h2><div id="results" class="muted">Search for a member to begin.</div></div>
+</section>
+</main>
+<footer>Private administrator area. Never share your administrator account PIN.</footer>
+<script>
+const SUPABASE_URL="https://xxtlcdvuiyrdufzvzeob.supabase.co";
+const SUPABASE_KEY="sb_publishable_KOs2uLOuyzOVLhg9H5gJJw_1pUYvlsU";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const statusBox=document.getElementById("status");
+const adminPanel=document.getElementById("adminPanel");
+const results=document.getElementById("results");
+function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function start(){
+ const {data:{session},error}=await db.auth.getSession();
+ if(error||!session){statusBox.textContent="Please sign in with your administrator account first. Then open this private page again.";return;}
+ const {data:allowed,error:checkError}=await db.rpc("mubeezi_admin_check");
+ if(checkError||allowed!==true){statusBox.textContent="Access denied. This account is not authorized to use Mubeezi Dating Admin.";await db.auth.signOut();return;}
+ statusBox.textContent="Administrator verified. You can manage Premium memberships.";
+ adminPanel.classList.remove("hidden");
+}
+async function searchMembers(){
+ results.textContent="Searching…";
+ const {data,error}=await db.rpc("mubeezi_admin_search_members",{search_term:document.getElementById("search").value.trim()});
+ if(error){results.textContent="Could not search members: "+error.message;return;}
+ if(!data||!data.length){results.textContent="No members found.";return;}
+ results.innerHTML=data.map(m=>{
+ const name=m.display_name||m.full_name||m.username||"Member";
+ const expiry=m.premium_expires_at?new Date(m.premium_expires_at).toLocaleString():"Not set";
+ return '<article class="member"><h3>'+safe(name)+'</h3><div class="muted">Username: '+safe(m.username||"Not set")+'<br>Country: '+safe(m.country||"Not set")+'<br>Premium: <span class="badge '+(m.is_premium?"active":"")+'">'+(m.is_premium?"Active":"Not active")+'</span><br>Plan: '+safe(m.premium_plan||"None")+'<br>Expires: '+safe(expiry)+'</div><div class="member-controls"><select id="plan-'+safe(m.id)+'"><option value="daily">Daily — UGX 2,000</option><option value="weekly">Weekly — UGX 5,000</option><option value="monthly">Monthly — UGX 10,000</option><option value="6 months">6 Months — UGX 45,000</option><option value="yearly">Yearly — UGX 70,000</option></select><button type="button" onclick="grantPremium(\''+safe(m.id)+'\')">Grant Premium</button><button class="danger" type="button" onclick="revokePremium(\''+safe(m.id)+'\')">Revoke Premium</button></div></article>';
+ }).join("");
+}
+async function grantPremium(id){
+ const plan=document.getElementById("plan-"+id).value;
+ if(!confirm("Have you verified this member's payment? Grant "+plan+" Premium access now?"))return;
+ const {data,error}=await db.rpc("mubeezi_admin_grant_premium",{member_id:id,plan});
+ if(error){alert("Could not grant Premium: "+error.message);return;}
+ alert("Premium activated. Expiry: "+new Date(data).toLocaleString());
+ searchMembers();
+}
+async function revokePremium(id){
+ if(!confirm("Are you sure you want to revoke this member's Premium access?"))return;
+ const {data,error}=await db.rpc("mubeezi_admin_revoke_premium",{member_id:id});
+ if(error){alert("Could not revoke Premium: "+error.message);return;}
+ alert(data?"Premium access revoked.":"Member not found.");
+ searchMembers();
+}
+document.getElementById("searchBtn").addEventListener("click",searchMembers);
+document.getElementById("search").addEventListener("keydown",e=>{if(e.key==="Enter")searchMembers();});
+start();
+</script>
+</body>
+</html>

@@ -42,18 +42,36 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const statusBox=document.getElementById("status");
 const adminPanel=document.getElementById("adminPanel");
 const results=document.getElementById("results");
-const contactResults=document.getElementById("contactResults");
+
 let adminUser=null;
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function start(){
- const {data:{session},error}=await db.auth.getSession();
- if(error||!session){statusBox.textContent="Please sign in with your administrator account first. Then open this private page again.";return;}
- adminUser=session.user;
- const {data:allowed,error:checkError}=await db.rpc("mubeezi_admin_check");
- if(checkError||allowed!==true){statusBox.textContent="Access denied. This signed-in account is not the administrator. Your current account has been kept signed in. To return to Admin, sign out and sign in with the original administrator name and PIN.";return;}
- statusBox.textContent="Administrator verified. You can manage Premium memberships and review contact messages.";
- adminPanel.classList.remove("hidden");
-
+ statusBox.textContent="Checking administrator access…";
+ try{
+  const sessionResult=await Promise.race([
+   db.auth.getSession(),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error("Supabase session check timed out. Refresh the page and try again.")),12000))
+  ]);
+  const session=sessionResult.data?.session;
+  if(sessionResult.error||!session){
+   statusBox.textContent="Please sign in with your administrator account first. Then open this private page again.";
+   return;
+  }
+  adminUser=session.user;
+  const checkResult=await Promise.race([
+   db.rpc("mubeezi_admin_check"),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error("Administrator verification timed out. Check your internet connection and the mubeezi_admin_check SQL function.")),12000))
+  ]);
+  if(checkResult.error||checkResult.data!==true){
+   statusBox.textContent="Access denied. This signed-in account is not verified as the Mubeezi administrator. Sign in with the original administrator account.";
+   return;
+  }
+  statusBox.textContent="Administrator verified. You can manage Premium memberships and review contact messages.";
+  adminPanel.classList.remove("hidden");
+ }catch(error){
+  console.error("Admin access check failed:",error);
+  statusBox.textContent="Administrator page could not finish loading: "+(error.message||String(error))+" Please refresh and try again.";
+ }
 }
 async function loadContactMessages(){
  contactResults.textContent="Loading contact messages…";
@@ -114,7 +132,8 @@ async function revokePremium(id){
  searchMembers();
 }
 document.getElementById("searchBtn").addEventListener("click",searchMembers);
-document.getElementById("refreshContacts").addEventListener("click",loadContactMessages);
+const refreshContactsButton=document.getElementById("refreshContacts");
+if(refreshContactsButton) refreshContactsButton.addEventListener("click",loadContactMessages);
 let searchTimer=null;
 document.getElementById("search").addEventListener("input",()=>{
  clearTimeout(searchTimer);

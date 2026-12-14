@@ -85,7 +85,10 @@ form.addEventListener("submit",async e=>{
      showMessage("Your account has been created. Let's complete your profile...","success");
      location.replace("complete-profile.html");return;
    }
-   showMessage("Supabase did not create an active session. In Supabase Dashboard, open Authentication → Sign In / Providers → Email and turn OFF Confirm email, then try again. No real email is used by this page.","error");
+   if(created.data.user && Array.isArray(created.data.user.identities) && created.data.user.identities.length===0){
+     showMessage("These names are already registered. Please check that your PIN is correct. If you have forgotten it, account recovery will need administrator assistance.","error");return;
+   }
+   showMessage("Supabase did not create an active session. In Supabase Dashboard, open Authentication → Sign In / Providers → Email and turn OFF Confirm email, then try again. Also set the minimum password length to 6 so the 6-digit PIN is accepted. No real email is used by this page.","error");
  }catch(err){
    let msg=err?.message||"We could not continue. Please try again.";
    if(/already registered|already exists|email.*taken|user already/i.test(msg))msg="An account with these names already exists. Check your PIN and try again. Names must be unique on Mubeezi Dating.";

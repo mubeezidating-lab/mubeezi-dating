@@ -146,7 +146,7 @@ async function start(){
   try{
     const {data,error}=await db.auth.getSession();if(error)throw error;
     currentUser=data.session?.user;
-    if(!currentUser){location.href="login.html?next="+encodeURIComponent("inbox.html");return;}
+    if(!currentUser){location.href="login.html?next="+encodeURIComponent("my-inbox.html");return;}
     await sendPresenceHeartbeat();
     await loadChats();
     realtimeChannel=db.channel("inbox-list-"+currentUser.id)

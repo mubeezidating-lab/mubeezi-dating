@@ -61,7 +61,7 @@ const list=document.getElementById("notificationList");
 const markAllButton=document.getElementById("markAllButton");
 const enableAlertsButton=document.getElementById("enableAlertsButton");
 const connectionStatus=document.getElementById("connectionStatus");
-let currentUser=null, notificationChannel=null, alertsEnabled=false, audioContext=null, refreshTimer=null;
+let currentUser=null, notificationChannel=null, alertsEnabled=false, audioContext=null, refreshTimer=null;\nlet notificationPreferences={likes:true,matches:true,messages:true,account:true,sound:true,browser:true};
 let heartbeatTimer=null,presenceRefreshTimer=null,presenceChannel=null;
 const knownNotificationIds=new Set();
 const ONLINE_WINDOW_MS=90*1000;
@@ -79,7 +79,7 @@ function setConnection(message,state){
  connectionStatus.textContent=message;connectionStatus.className="connection "+(state||"");
 }
 function playNotificationSound(){
- if(!alertsEnabled||!audioContext)return;
+ if(!alertsEnabled||!notificationPreferences.sound||!audioContext)return;
  try{
   if(audioContext.state==="suspended")audioContext.resume();
   const oscillator=audioContext.createOscillator(),gain=audioContext.createGain();
@@ -92,7 +92,7 @@ function playNotificationSound(){
  }catch(error){console.warn("Notification sound could not play:",error);}
 }
 function showDesktopNotification(notification){
- if(!alertsEnabled||!("Notification"in window)||Notification.permission!=="granted")return;
+ if(!alertsEnabled||!notificationPreferences.browser||!("Notification"in window)||Notification.permission!=="granted")return;
  try{
   const popup=new Notification(notification.title||"Mubeezi Dating",{
    body:notification.body||"You have a new notification.",tag:String(notification.id||"mubeezi-notification")
@@ -106,7 +106,7 @@ async function enableAlerts(){
   if(AudioContextClass){
    audioContext=audioContext||new AudioContextClass();
    if(audioContext.state==="suspended")await audioContext.resume();
-   alertsEnabled=true;playNotificationSound();
+   alertsEnabled=Boolean(notificationPreferences.sound||notificationPreferences.browser);playNotificationSound();
   }
   let message="";
   if("Notification"in window){
@@ -120,6 +120,20 @@ async function enableAlerts(){
   setConnection("Live notifications are active. Sound is "+(alertsEnabled?"enabled.":"not enabled."),"online");
   alert("Notification settings updated."+message+(alertsEnabled?" Sound is enabled while this page is open.":""));
  }catch(error){console.error(error);alert("Your browser did not enable alerts. Check this site's sound and notification permissions.");}
+}
+function notificationCategory(notification){
+ const value=((notification.type||"")+" "+(notification.title||"")+" "+(notification.body||"")).toLowerCase();
+ if(value.includes("like"))return "likes";
+ if(value.includes("match"))return "matches";
+ if(value.includes("message")||value.includes("chat"))return "messages";
+ return "account";
+}
+function notificationAllowed(notification){return notificationPreferences[notificationCategory(notification)]!==false;}
+async function loadNotificationPreferences(){
+ const {data,error}=await db.from("profiles").select("notification_preferences").eq("id",currentUser.id).maybeSingle();
+ if(error){console.warn("Notification preferences could not be loaded:",error.message);return;}
+ notificationPreferences={...notificationPreferences,...(data?.notification_preferences||{})};
+ enableAlertsButton.textContent=notificationPreferences.sound||notificationPreferences.browser?"Enable permitted alerts":"Alerts disabled in Settings";
 }
 function destination(notification){return notification.data&&notification.data.chat_url?notification.data.chat_url:"";}
 

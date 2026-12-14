@@ -118,6 +118,7 @@
         <p>Interested in this person? Let them know you would like to connect.</p>
         <button class="btn btn-primary like-btn" id="likeButton" type="button">♥ Like this profile</button>
         <button class="btn btn-primary message-btn" id="messageButton" type="button">✉ Message</button>
+        <button class="btn btn-outline message-btn" id="blockButton" type="button" style="border-color:#c62828;color:#c62828">🚫 Block member</button>
         <div class="like-message" id="likeMessage" aria-live="polite"></div>
       </div>
 
@@ -417,6 +418,41 @@
     });
   }
 
+  async function setupBlock(profileId) {
+    const button = $("blockButton");
+    const message = $("likeMessage");
+    const { data: { user }, error } = await supabase.auth.getUser();
+    if (error) console.warn("Block login check:", error);
+    if (!user) {
+      button.textContent = "Login to block this member";
+      button.addEventListener("click", () => location.href = "login.html?next=" + encodeURIComponent(location.pathname + location.search));
+      return;
+    }
+    if (user.id === profileId) { button.disabled = true; button.textContent = "You cannot block yourself"; return; }
+    const { data: existing, error: lookupError } = await supabase.from("blocked_members")
+      .select("id").eq("blocker_id", user.id).eq("blocked_id", profileId).maybeSingle();
+    if (lookupError) {
+      console.warn("Block status lookup:", lookupError);
+      message.textContent = "Blocking is temporarily unavailable. Please try again.";
+      button.disabled = true;
+      return;
+    }
+    if (existing) { button.textContent = "Member blocked"; button.disabled = true; return; }
+    button.addEventListener("click", async () => {
+      if (!confirm("Block this member? They will not be able to send you new messages or interact with you. Your existing conversation will remain visible.")) return;
+      button.disabled = true; button.textContent = "Blocking…";
+      const { error } = await supabase.from("blocked_members").insert({ blocker_id: user.id, blocked_id: profileId });
+      if (error) {
+        console.error("Block member error:", error);
+        button.disabled = false; button.textContent = "🚫 Block member";
+        message.textContent = error.code === "23505" ? "This member is already blocked." : "Could not block this member. Please try again.";
+        return;
+      }
+      button.textContent = "Member blocked";
+      message.textContent = "This member has been blocked. Your past messages remain available.";
+    });
+  }
+
   async function loadProfile() {
     const profileId = new URLSearchParams(location.search).get("id");
     if (!profileId) {
@@ -443,7 +479,7 @@
     renderProfile(profile);
     const { data: { user } } = await supabase.auth.getUser();
     await startPresence(profile.id, user?.id || null);
-    await Promise.all([setupLike(profile.id), setupMessage(profile.id)]);
+    await Promise.all([setupLike(profile.id), setupMessage(profile.id), setupBlock(profile.id)]);
   }
 
   window.addEventListener("beforeunload", () => {

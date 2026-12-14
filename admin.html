@@ -31,6 +31,7 @@ footer{text-align:center;color:#777;font-size:12px;padding:20px}
 <p class="muted">Search for the member whose Mobile Money payment you have verified. Confirm the username carefully before granting access.</p>
 </div>
 <div class="panel"><h2>Member accounts</h2><div id="results" class="muted">Search for a member to begin.</div></div>
+<div class="panel"><div class="row" style="align-items:center;justify-content:space-between"><h2 style="margin:0">Contact messages</h2><button type="button" id="refreshContacts" class="secondary">Refresh messages</button></div><p class="muted">Messages submitted through the Contact Us form. Newest messages appear first.</p><div id="contactResults" class="muted">Loading contact messages…</div></div>
 </section>
 </main>
 <footer>Private administrator area. Never share your administrator account PIN.</footer>
@@ -41,14 +42,31 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const statusBox=document.getElementById("status");
 const adminPanel=document.getElementById("adminPanel");
 const results=document.getElementById("results");
+const contactResults=document.getElementById("contactResults");
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function start(){
  const {data:{session},error}=await db.auth.getSession();
  if(error||!session){statusBox.textContent="Please sign in with your administrator account first. Then open this private page again.";return;}
  const {data:allowed,error:checkError}=await db.rpc("mubeezi_admin_check");
  if(checkError||allowed!==true){statusBox.textContent="Access denied. This signed-in account is not the administrator. Your current account has been kept signed in. To return to Admin, sign out and sign in with the original administrator name and PIN.";return;}
- statusBox.textContent="Administrator verified. You can manage Premium memberships.";
+ statusBox.textContent="Administrator verified. You can manage Premium memberships and review contact messages.";
  adminPanel.classList.remove("hidden");
+ await loadContactMessages();
+}
+async function loadContactMessages(){
+ contactResults.textContent="Loading contact messages…";
+ const {data,error}=await db.from("contact_messages")
+  .select("id,name,email,reason,subject,message,created_at")
+  .order("created_at",{ascending:false}).limit(100);
+ if(error){
+  contactResults.textContent="Could not load contact messages: "+error.message+". Check that you have run the contact-messages SQL setup.";
+  return;
+ }
+ if(!data||!data.length){contactResults.textContent="No contact messages have been submitted yet.";return;}
+ contactResults.innerHTML=data.map(item=>{
+  const when=item.created_at?new Date(item.created_at).toLocaleString():"Date not available";
+  return '<article class="member"><h3>'+safe(item.subject||"No subject")+'</h3><div class="muted"><strong>From:</strong> '+safe(item.name)+'<br><strong>Email:</strong> <a href="mailto:'+safe(item.email)+'">'+safe(item.email)+'</a><br><strong>Reason:</strong> '+safe(item.reason)+'<br><strong>Received:</strong> '+safe(when)+'</div><p style="white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 0">'+safe(item.message)+'</p><div class="member-controls"><a href="mailto:'+safe(item.email)+'?subject='+encodeURIComponent("Re: "+(item.subject||"Your Mubeezi Dating enquiry"))+'" style="display:inline-block;background:#d71945;color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:bold">Reply by email</a></div></article>';
+ }).join("");
 }
 async function searchMembers(){
  results.textContent="Searching…";
@@ -80,6 +98,7 @@ async function revokePremium(id){
  searchMembers();
 }
 document.getElementById("searchBtn").addEventListener("click",searchMembers);
+document.getElementById("refreshContacts").addEventListener("click",loadContactMessages);
 let searchTimer=null;
 document.getElementById("search").addEventListener("input",()=>{
  clearTimeout(searchTimer);

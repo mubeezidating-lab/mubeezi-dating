@@ -498,7 +498,7 @@
         if (window.supabase && window.supabase.createClient) {
           const client = window.supabase.createClient(HOME_SUPABASE_URL, HOME_SUPABASE_KEY);
           const { data } = await client.auth.getSession();
-          if (data && data.session) destination = data.session.user.id === "40e7b132-230d-42cf-ac05-e24ad2253c6d" ? "admin.html" : "my-profile.html";
+          if (data && data.session) destination = "my-profile.html";
         }
       } catch (error) {
         console.warn("Could not read login session; opening account page.", error);

@@ -38,10 +38,21 @@ const button=document.getElementById("signout"),status=document.getElementById("
 button.addEventListener("click",async()=>{
  if(!confirm("Are you sure you want to sign out? Your profile and messages will remain saved."))return;
  button.disabled=true;button.textContent="Signing out...";
+ // Save the sign-out event while the member is still authenticated.
+ const {data:{session:activeSession}}=await db.auth.getSession();
+ let trackingWarning="";
+ if(activeSession?.user?.id){
+   const installId=localStorage.getItem("mubeezi_installation_id")||null;
+   const {error:trackingError}=await db.rpc("mubeezi_record_member_signout",{p_installation_id:installId});
+   if(trackingError){
+     console.warn("Sign-out event was not recorded:",trackingError.message);
+     trackingWarning=" Your sign-out may not appear in statistics.";
+   }
+ }
  const {error}=await db.auth.signOut();
  if(error){message.textContent="Unable to sign out: "+error.message;button.disabled=false;button.textContent="Try Again";return;}
  status.textContent="You have been signed out successfully.";
- message.textContent="Returning to Mubeezi Dating...";
+ message.textContent="Returning to Mubeezi Dating..."+trackingWarning;
  button.textContent="Signed Out";
  setTimeout(()=>location.replace("home.html"),900);
 });

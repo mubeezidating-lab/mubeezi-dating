@@ -48,6 +48,12 @@ footer{text-align:center;color:#888;font-size:12px;padding:25px 10px}
 </nav>
 <main class="container">
   <div class="heading"><h2>💌 My Inbox</h2><p>Select a conversation to continue chatting.</p></div>
+<section id="adminContactPanel" hidden style="background:#fff;border:1px solid #f0d0d9;border-radius:15px;padding:15px;margin-bottom:18px">
+ <h2 style="color:#d71945;margin:0 0 6px">Contact Us messages</h2>
+ <p style="color:#777;font-size:13px">Messages submitted through the website contact form. Reply to registered members here; visitor replies open your email application.</p>
+ <div id="adminContactStatus" class="status">Loading contact messages...</div>
+ <div id="adminContactList"></div>
+</section>
   <input id="searchChats" class="search" type="search" placeholder="Search your conversations..." aria-label="Search conversations">
   <div id="status" class="status">Loading your conversations...</div>
   <div id="chatList" class="chat-list"></div>
@@ -59,7 +65,7 @@ const SUPABASE_KEY="sb_publishable_KOs2uLOuyzOVLhg9H5gJJw_1pUYvlsU";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const statusBox=document.getElementById("status");
 const chatList=document.getElementById("chatList");
-let currentUser=null, allChats=[], realtimeChannel=null, presenceChannel=null, refreshTimer=null, presenceTimer=null;
+let currentUser=null, allChats=[], realtimeChannel=null, presenceChannel=null, refreshTimer=null, presenceTimer=null, isAdmin=false;
 const ONLINE_WINDOW_MS=90000;
 
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));}
@@ -135,6 +141,32 @@ function renderChats(){
     chatList.appendChild(a);
   });
 }
+
+async function loadAdminContactMessages(){
+ const status=document.getElementById("adminContactStatus"),list=document.getElementById("adminContactList");
+ status.textContent="Loading contact messages...";
+ const {data,error}=await db.from("contact_messages").select("id,user_id,name,email,reason,subject,message,created_at").order("created_at",{ascending:false}).limit(100);
+ if(error){status.textContent="Could not load contact messages: "+error.message;return;}
+ if(!data||!data.length){status.textContent="No contact messages have been submitted.";return;}
+ status.hidden=true;
+ list.innerHTML=data.map(item=>{
+  const date=item.created_at?new Date(item.created_at).toLocaleString():"";
+  const reply=item.user_id
+   ? '<label for="inbox-contact-reply-'+esc(item.id)+'" style="display:block;font-size:13px;font-weight:bold;margin-top:12px">Reply to '+esc(item.name)+'</label><textarea id="inbox-contact-reply-'+esc(item.id)+'" rows="3" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:9px;margin-top:6px" placeholder="Write your reply..."></textarea><button type="button" style="margin-top:8px" onclick="sendContactInboxReply(\''+esc(item.id)+'\',\''+esc(item.user_id)+'\')">Reply in Mubeezi Inbox</button> <a href="messages.html?user='+encodeURIComponent(item.user_id)+'" style="color:#d71945;font-weight:bold;margin-left:8px">Open chat</a>'
+   : '<p style="margin-top:10px"><a style="color:#d71945;font-weight:bold" href="mailto:'+esc(item.email)+'?subject='+encodeURIComponent("Re: "+(item.subject||"Your Mubeezi Dating enquiry"))+'">Reply to visitor by email</a></p>';
+  return '<article class="chat" style="display:block"><strong style="color:#d71945">'+esc(item.subject||"Contact message")+'</strong><p style="margin:7px 0;color:#555;font-size:13px"><b>From:</b> '+esc(item.name)+' · '+esc(item.email)+'<br><b>Reason:</b> '+esc(item.reason)+' · '+esc(date)+'</p><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(item.message)+'</p>'+reply+'</article>';
+ }).join("");
+}
+async function sendContactInboxReply(contactId,recipientId){
+ const field=document.getElementById("inbox-contact-reply-"+contactId),content=field?.value.trim();
+ if(!content){alert("Write a reply first.");return;}
+ if(!confirm("Send this reply to the member's Mubeezi Inbox?"))return;
+ const {error}=await db.from("messages").insert({sender_id:currentUser.id,recipient_id:recipientId,content});
+ if(error){alert("Reply could not be sent: "+error.message);return;}
+ field.value="";
+ alert("Reply sent. This conversation is now available in your Inbox.");
+}
+window.sendContactInboxReply=sendContactInboxReply;
 
 async function sendPresenceHeartbeat(){
   if(!currentUser)return;

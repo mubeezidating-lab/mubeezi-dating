@@ -67,3 +67,13 @@ USING (auth.uid() = '40e7b132-230d-42cf-ac05-e24ad2253c6d'::uuid);
 
 GRANT INSERT ON public.contact_messages TO anon, authenticated;
 GRANT SELECT ON public.contact_messages TO authenticated;
+
+
+-- Member-controlled notification preferences (all enabled by default).
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS notification_preferences jsonb NOT NULL
+  DEFAULT '{"likes":true,"matches":true,"messages":true,"account":true,"sound":true,"browser":true}'::jsonb;
+
+UPDATE public.profiles
+SET notification_preferences = '{"likes":true,"matches":true,"messages":true,"account":true,"sound":true,"browser":true}'::jsonb
+WHERE notification_preferences IS NULL;

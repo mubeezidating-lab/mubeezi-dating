@@ -31,7 +31,7 @@ footer{text-align:center;color:#777;font-size:12px;padding:20px}
 <p class="muted">Search for the member whose Mobile Money payment you have verified. Confirm the username carefully before granting access.</p>
 </div>
 <div class="panel"><h2>Member accounts</h2><div id="results" class="muted">Search for a member to begin.</div></div>
-<div class="panel"><div class="row" style="align-items:center;justify-content:space-between"><h2 style="margin:0">Contact messages</h2><button type="button" id="refreshContacts" class="secondary">Refresh messages</button></div><p class="muted">Messages submitted through the Contact Us form. Newest messages appear first.</p><div id="contactResults" class="muted">Loading contact messages…</div></div>
+<div class="panel"><h2>Contact messages</h2><p class="muted">Open the administrator Inbox to read Contact Us submissions and reply to registered members.</p><a href="my-inbox.html" style="display:inline-block;background:#d71945;color:#fff;text-decoration:none;padding:11px 17px;border-radius:22px;font-weight:bold">Open Admin Inbox</a></div>
 </section>
 </main>
 <footer>Private administrator area. Never share your administrator account PIN.</footer>
@@ -53,7 +53,7 @@ async function start(){
  if(checkError||allowed!==true){statusBox.textContent="Access denied. This signed-in account is not the administrator. Your current account has been kept signed in. To return to Admin, sign out and sign in with the original administrator name and PIN.";return;}
  statusBox.textContent="Administrator verified. You can manage Premium memberships and review contact messages.";
  adminPanel.classList.remove("hidden");
- await loadContactMessages();
+
 }
 async function loadContactMessages(){
  contactResults.textContent="Loading contact messages…";

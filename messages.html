@@ -388,7 +388,7 @@ photoInput.addEventListener("change", async () => {
         const {error:uploadError}=await db.storage.from("message-photos").upload(path,file,{contentType:file.type,upsert:false});
         if(uploadError) throw uploadError;
         const {data:urlData}=db.storage.from("message-photos").getPublicUrl(path);
-        const {error:insertError}=await db.from("messages").insert({sender_id:currentUser.id,recipient_id:otherUserId,content:"",attachment_url:urlData.publicUrl,attachment_type:"photo"});
+        const {error:insertError}=await db.from("messages").insert({sender_id:currentUser.id,recipient_id:otherUserId,content:"📷 Photo",attachment_url:urlData.publicUrl,attachment_type:"photo"});
         if(insertError) throw insertError;
         sentPhotoCount++;
       }

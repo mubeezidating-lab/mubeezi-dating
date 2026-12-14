@@ -1,44 +1,47 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mubeezi Premium</title>
-
+<meta name="theme-color" content="#d71945">
+<title>Mubeezi Dating | Premium Membership</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#fff5f7;color:#333}
-header{background:linear-gradient(120deg,#c2185b,#e91e63);color:white;text-align:center;padding:35px 15px}
-header h1{margin:0;font-size:30px}
-header p{margin:10px 0 0}
-nav{background:white;padding:12px;text-align:center;box-shadow:0 2px 6px #ddd}
-nav a{display:inline-block;margin:5px 9px;color:#d81b60;text-decoration:none;font-weight:bold;font-size:14px}
-.container{max-width:1050px;margin:30px auto;padding:15px}
-.intro{text-align:center;margin-bottom:30px}
-.intro h2{color:#c2185b;font-size:27px}
-.intro p{color:#777;line-height:1.6}
-.features{background:white;padding:22px;border-radius:14px;margin-bottom:30px;box-shadow:0 3px 12px #0000000d}
-.features h3{color:#c2185b;margin-top:0}
+header{background:linear-gradient(120deg,#a91035,#d71945);color:#fff;text-align:center;padding:32px 15px}
+header h1{margin:0;font-size:29px}header p{margin:9px 0 0}
+nav{background:#fff;padding:12px;text-align:center;box-shadow:0 2px 6px #ddd}
+nav a{display:inline-block;margin:5px 9px;color:#d71945;text-decoration:none;font-weight:bold;font-size:14px}
+.container{max-width:1050px;margin:28px auto;padding:15px}
+.intro{text-align:center;margin:0 auto 25px;max-width:700px}
+.intro h2{color:#b9153d;font-size:26px}.intro p{color:#666;line-height:1.6}
+.features,.payment{background:#fff;padding:22px;border-radius:14px;margin-bottom:28px;box-shadow:0 3px 12px #0000000d}
+.features h3,.payment h2{color:#b9153d;margin-top:0}
 .features ul{line-height:2;padding-left:22px}
-.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
-.plan{background:white;border-radius:15px;padding:25px;text-align:center;box-shadow:0 3px 15px #00000012;border:2px solid #f8bbd0}
-.plan h3{color:#c2185b;font-size:22px}
-.plan .duration{color:#888}
-.price{font-size:28px;font-weight:bold;color:#e91e63;margin:18px 0}
-.plan button{width:100%;padding:13px;border:0;border-radius:25px;background:#e91e63;color:white;font-weight:bold;font-size:15px;cursor:pointer}
-.plan button:hover{background:#c2185b}
-.notice{text-align:center;color:#888;font-size:13px;margin:25px 0;line-height:1.6}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:17px}
+.plan{background:#fff;border-radius:15px;padding:23px;text-align:center;box-shadow:0 3px 15px #00000012;border:2px solid #f3c4d0}
+.plan h3{color:#b9153d;font-size:21px;margin:5px 0 8px}.duration{color:#777;margin:0}
+.price{font-size:27px;font-weight:bold;color:#d71945;margin:18px 0}
+.plan button,.primary{width:100%;padding:13px;border:0;border-radius:25px;background:#d71945;color:#fff;font-weight:bold;font-size:15px;cursor:pointer}
+.plan button:hover,.primary:hover{background:#a91035}
+.payment{display:none;margin-top:30px;border:2px solid #f0b6c5}
+.payment.show{display:block}
+.selected{font-size:18px;font-weight:bold;color:#b9153d}
+.method{border:1px solid #f0d2da;border-radius:12px;padding:15px;margin:12px 0}
+.number{font-size:20px;font-weight:bold;letter-spacing:.4px;color:#222}
+.copy{border:0;background:#fce4ec;color:#a91035;border-radius:18px;padding:8px 13px;font-weight:bold;cursor:pointer;margin-left:8px}
+.steps{line-height:1.8;padding-left:22px}
+.whatsapp{display:block;text-align:center;text-decoration:none;background:#168b50;color:white;padding:14px;border-radius:25px;font-weight:bold;margin-top:16px}
+.small{font-size:13px;color:#666;line-height:1.6}
+.notice{text-align:center;color:#777;font-size:13px;margin:25px 0;line-height:1.6}
+@media(max-width:480px){header h1{font-size:24px}.number{font-size:18px}.copy{margin:8px 0 0}}
 </style>
 </head>
-
 <body>
-
 <header>
 <h1>❤️ Mubeezi Dating Premium</h1>
 <p>Connecting Hearts Worldwide</p>
 </header>
-
 <nav>
 <a href="home.html">Home</a>
 <a href="discover.html">Discover</a>
@@ -47,15 +50,12 @@ nav a{display:inline-block;margin:5px 9px;color:#d81b60;text-decoration:none;fon
 <a href="messages.html">Messages</a>
 <a href="my-profile.html">My Profile</a>
 </nav>
-
-<div class="container">
-
-<div class="intro">
+<main class="container">
+<section class="intro">
 <h2>Make More Connections ❤️</h2>
-<p>Unlock more ways to discover people, express interest, and find meaningful relationships.</p>
-</div>
-
-<div class="features">
+<p>Upgrade your membership and unlock more ways to discover people, express interest, and connect.</p>
+</section>
+<section class="features">
 <h3>✨ Premium Membership Benefits</h3>
 <ul>
 <li>Unlimited likes.</li>
@@ -67,60 +67,77 @@ nav a{display:inline-block;margin:5px 9px;color:#d81b60;text-decoration:none;fon
 <li>See profile visitors.</li>
 <li>Upload a profile video.</li>
 <li>Filter members by language, age, and interests.</li>
-<li>Sort profiles manually.</li>
+<li>Premium members can send unlimited messages.</li>
+<li>Premium members can start voice calls.</li>
 </ul>
-</div>
-
-<div class="intro">
+</section>
+<section class="intro">
 <h2>Choose Your Premium Plan</h2>
-<p>Select the subscription period that works best for you.</p>
-</div>
-
-<div class="plans">
-
+<p>All prices are in Uganda Shillings (UGX). Select a plan to see how to pay using Mobile Money.</p>
+</section>
+<section class="plans" aria-label="Premium plans">
 <div class="plan">
-<h3>Monthly</h3>
-<p class="duration">1 month</p>
-<div class="price">Price coming soon</div>
-<button onclick="choosePlan('Monthly')">Choose Monthly</button>
+<h3>Weekly</h3><p class="duration">7 days of Premium</p>
+<div class="price">UGX 3,000</div>
+<button type="button" onclick="choosePlan('Weekly',3000,7)">Choose Weekly</button>
 </div>
-
 <div class="plan">
-<h3>6 Months</h3>
-<p class="duration">6 months</p>
-<div class="price">Price coming soon</div>
-<button onclick="choosePlan('6 Months')">Choose 6 Months</button>
+<h3>Monthly</h3><p class="duration">1 month of Premium</p>
+<div class="price">UGX 5,000</div>
+<button type="button" onclick="choosePlan('Monthly',5000,30)">Choose Monthly</button>
 </div>
-
 <div class="plan">
-<h3>Yearly</h3>
-<p class="duration">12 months</p>
-<div class="price">Price coming soon</div>
-<button onclick="choosePlan('Yearly')">Choose Yearly</button>
+<h3>6 Months</h3><p class="duration">6 months of Premium</p>
+<div class="price">UGX 30,000</div>
+<button type="button" onclick="choosePlan('6 Months',30000,180)">Choose 6 Months</button>
 </div>
-
+<div class="plan">
+<h3>Yearly</h3><p class="duration">12 months of Premium</p>
+<div class="price">UGX 55,000</div>
+<button type="button" onclick="choosePlan('Yearly',55000,365)">Choose Yearly</button>
 </div>
-
-<p class="notice">
-Subscriptions will automatically renew unless cancelled.
-You can cancel at any time and keep Premium access until the end of your paid period.
-A reminder will be sent 3 days before renewal where supported.
-Eligible refunds are subject to the Mubeezi Dating refund policy.
-<br><br>
-Payments are planned through Mobile Money, Visa, and Mastercard.
-Prices and payment processing will be added when the payment system is integrated.
-</p>
-
+</section>
+<section class="payment" id="paymentPanel" aria-live="polite">
+<h2>Mobile Money Payment</h2>
+<p class="selected" id="selectedPlan"></p>
+<p>Send the exact amount for your selected package to either of the Mubeezi Dating Mobile Money numbers below.</p>
+<div class="method">
+<strong>Airtel Money</strong>
+<div class="number">+256 749 400 932 <button class="copy" type="button" onclick="copyNumber('0749400932')">Copy number</button></div>
 </div>
-
+<div class="method">
+<strong>MTN Mobile Money</strong>
+<div class="number">+256 792 172 818 <button class="copy" type="button" onclick="copyNumber('0792172818')">Copy number</button></div>
+</div>
+<h3>How to receive Premium</h3>
+<ol class="steps">
+<li>Choose either Airtel Money or MTN Mobile Money and send the exact package amount shown above.</li>
+<li>Keep the successful payment confirmation message or take a clear screenshot of the transaction receipt.</li>
+<li>Tap the WhatsApp button below to contact Mubeezi Dating support.</li>
+<li>On WhatsApp, attach and send your payment screenshot. Include your Mubeezi Dating username, selected package, and the phone number you paid from.</li>
+<li>Our team will verify the payment and activate your Premium membership. Premium access is not activated until payment has been verified.</li>
+</ol>
+<p class="small"><strong>Important:</strong> WhatsApp cannot attach a screenshot automatically from this page. When WhatsApp opens, use its attachment/paperclip button to select and send your screenshot. Never share your Mobile Money PIN or one-time password with anyone.</p>
+<a class="whatsapp" id="whatsappLink" href="https://wa.me/256749400932" target="_blank" rel="noopener">Continue to WhatsApp and send payment screenshot</a>
+</section>
+<p class="notice">Premium is activated after manual payment verification. Please make sure the amount and payment recipient are correct before sending money. Payments are not automatically recurring.</p>
+</main>
 <script>
-function choosePlan(plan) {
-    alert(
-        "You selected the " + plan +
-        " Mubeezi Premium plan. Payment options will be available when the payment system is connected."
-    );
+let chosen={name:"",amount:0,days:0};
+function choosePlan(name,amount,days){
+  chosen={name,amount,days};
+  document.getElementById("selectedPlan").textContent="Selected package: "+name+" — UGX "+amount.toLocaleString("en-UG")+" ("+days+" days)";
+  const message="Hello Mubeezi Dating Support. I have made a Mobile Money payment for Premium. Username: [enter your Mubeezi username]. Package: "+name+". Amount: UGX "+amount.toLocaleString("en-UG")+". Payment phone number: [enter the number I paid from]. I will attach my payment screenshot here.";
+  document.getElementById("whatsappLink").href="https://wa.me/256749400932?text="+encodeURIComponent(message);
+  const panel=document.getElementById("paymentPanel");
+  panel.classList.add("show");
+  panel.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function copyNumber(number){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(number).then(()=>alert("Mobile Money number copied.")).catch(()=>alert("Please copy the number manually."));
+  }else{alert("Please copy the number: "+number);}
 }
 </script>
-
 </body>
 </html>

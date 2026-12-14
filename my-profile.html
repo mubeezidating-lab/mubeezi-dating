@@ -66,7 +66,7 @@ footer{text-align:center;color:#888;font-size:12px;padding:25px 12px}
 <a href="messages.html">Messages</a>
 <a href="notifications.html">Notifications</a>
 <a href="my-profile.html">My Profile</a>
-<a href="signout.html" style="background:#d71945;color:#fff;padding:9px 15px;border-radius:20px">↪ Sign Out</a>
+<a href="signout.html" id="memberSignOutLink" style="background:#d71945;color:#fff;padding:9px 15px;border-radius:20px">↪ Sign Out</a>
 </nav>
 
 <main class="container">
@@ -283,6 +283,8 @@ async function loadMyProfile() {
         if (sessionError) throw sessionError;
 
         const user = sessionData.session && sessionData.session.user;
+        const signOutLink = document.getElementById("memberSignOutLink");
+        if (signOutLink && user.id === "40e7b132-230d-42cf-ac05-e24ad2253c6d") signOutLink.hidden = true;
         if (!user) {
             location.href = "login.html";
             return;

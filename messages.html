@@ -165,6 +165,16 @@ async function checkMembershipAndMessageCount() {
     if (isPremium) {
         sentMessageCount = 0;
         hideUpgrade();
+        photoPickerWrap.style.display = "inline-flex";
+        const { count: photoCount, error: photoError } = await db.from("messages")
+          .select("id", { count:"exact", head:true })
+          .eq("sender_id", currentUser.id)
+          .eq("recipient_id", otherUserId)
+          .eq("attachment_type", "photo");
+        if (photoError) throw photoError;
+        sentPhotoCount = photoCount || 0;
+        photoAllowance.textContent = Math.max(0, 2 - sentPhotoCount) + " of 2 photos remaining in this chat";
+        photoInput.disabled = sentPhotoCount >= 2;
         return;
     }
 
@@ -284,7 +294,8 @@ async function loadConversation() {
         }
 
         chatBox.scrollTop = chatBox.scrollHeight;
-        await checkMembershipAndMessageCount();\n        if (blockedConversation) { input.disabled=true; sendButton.disabled=true; }
+        await checkMembershipAndMessageCount();
+        if (blockedConversation) { input.disabled=true; sendButton.disabled=true; }
 
     } catch (error) {
         console.error("Message loading error:", error);

@@ -85,6 +85,9 @@ alt="Profile photo preview">
 <label for="photoFile">Change Profile Photo</label>
 <input id="photoFile" type="file" accept="image/*">
 <p class="hint">Choose a clear photo of yourself. Maximum file size: 5 MB.</p>
+<label for="extraPhotoFiles">Additional profile photos (maximum 3 photos total)</label>
+<input id="extraPhotoFiles" type="file" accept="image/*" multiple>
+<p class="hint" id="photoCount">You can add up to 2 additional photos. Maximum 5 MB each.</p>
 
 <button id="saveButton" type="submit">Save Changes</button>
 
@@ -103,11 +106,13 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentUser = null;
 let existingPhoto = "";
+let existingPhotos = [];
 
 const form = document.getElementById("profileForm");
 const statusBox = document.getElementById("status");
 const saveButton = document.getElementById("saveButton");
 const photoFile = document.getElementById("photoFile");
+const extraPhotoFiles = document.getElementById("extraPhotoFiles");
 
 function showStatus(message, type = "") {
     statusBox.textContent = message;
@@ -130,7 +135,7 @@ async function loadProfile() {
 
         const { data: profile, error } = await db
             .from("profiles")
-            .select("display_name,full_name,bio,occupation,education,country,city,interests,profile_photo")
+            .select("display_name,full_name,bio,occupation,education,country,city,interests,profile_photo,photos")
             .eq("id", currentUser.id)
             .maybeSingle();
 
@@ -157,6 +162,13 @@ async function loadProfile() {
             Array.isArray(interests) ? interests.join(", ") : (interests || "");
 
         existingPhoto = profile.profile_photo || "";
+        existingPhotos = Array.isArray(profile.photos) ? profile.photos : [];
+        if (typeof profile.photos === "string") {
+            try { const parsed = JSON.parse(profile.photos); existingPhotos = Array.isArray(parsed) ? parsed : []; } catch { existingPhotos = []; }
+        }
+        existingPhotos = existingPhotos.filter(Boolean).slice(0, 2);
+        document.getElementById("photoCount").textContent =
+            "You currently have " + (existingPhotos.length + (existingPhoto ? 1 : 0)) + " of 3 photos. You may add " + Math.max(0, 2 - existingPhotos.length) + " more.";
 
         if (existingPhoto) {
             document.getElementById("photoPreview").src = existingPhoto;
@@ -177,6 +189,8 @@ photoFile.addEventListener("change", () => {
     if (!file.type.startsWith("image/")) {
         showStatus("Please select an image file.", "error");
         photoFile.value = "";
+        extraPhotoFiles.value = "";
+        existingPhotos = additionalUrls.slice(0, 2);
         return;
     }
 
@@ -188,6 +202,20 @@ photoFile.addEventListener("change", () => {
 
     document.getElementById("photoPreview").src =
         URL.createObjectURL(file);
+});
+
+extraPhotoFiles.addEventListener("change", () => {
+    const chosen = [...extraPhotoFiles.files];
+    const remaining = Math.max(0, 2 - existingPhotos.length);
+    if (chosen.length > remaining) {
+        showStatus("You can add only " + remaining + " more photo(s). The maximum is 3 photos total.", "error");
+        extraPhotoFiles.value = "";
+        return;
+    }
+    if (chosen.some(file => !file.type.startsWith("image/") || file.size > 5 * 1024 * 1024)) {
+        showStatus("Each additional photo must be an image no larger than 5 MB.", "error");
+        extraPhotoFiles.value = "";
+    }
 });
 
 form.addEventListener("submit", async event => {
@@ -228,6 +256,19 @@ form.addEventListener("submit", async event => {
             .map(item => item.trim())
             .filter(Boolean);
 
+        const additionalUrls = [...existingPhotos];
+        for (const extra of [...extraPhotoFiles.files]) {
+            const ext = (extra.name.split(".").pop() || "jpg").toLowerCase();
+            const safeExt = /^[a-z0-9]+$/.test(ext) ? ext : "jpg";
+            const path = `${currentUser.id}/extra-${Date.now()}-${Math.random().toString(36).slice(2)}.${safeExt}`;
+            const { error: extraError } = await db.storage.from("profile-photos").upload(path, extra, {
+                upsert: false,
+                contentType: extra.type
+            });
+            if (extraError) throw extraError;
+            additionalUrls.push(db.storage.from("profile-photos").getPublicUrl(path).data.publicUrl);
+        }
+
         const updates = {
             display_name: document.getElementById("displayName").value.trim(),
             bio: document.getElementById("bio").value.trim(),
@@ -236,7 +277,8 @@ form.addEventListener("submit", async event => {
             country: document.getElementById("country").value.trim(),
             city: document.getElementById("city").value.trim(),
             interests: interestList,
-            profile_photo: photoUrl
+            profile_photo: photoUrl,
+            photos: additionalUrls.slice(0, 2)
         };
 
         const { error: updateError } = await db

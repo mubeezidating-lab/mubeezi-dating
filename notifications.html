@@ -39,7 +39,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <header><h1>❤️ Mubeezi Dating</h1><p>Connecting Hearts Worldwide</p></header>
 <nav>
 <a href="home.html">Home</a><a href="discover.html">Discover</a><a href="likes.html">Likes</a>
-<a href="matches.html">Matches</a><a href="messages.html">Messages</a><a href="my-profile.html">My Profile</a>
+<a href="matches.html">Matches</a><a href="messages.html">Messages</a><a href="settings.html">Settings</a><a href="my-profile.html">My Profile</a>
 </nav>
 <div class="container">
   <div class="heading"><h2>🔔 Notifications</h2><p>Stay updated on what's happening with your account.</p></div>
@@ -92,7 +92,7 @@ function playNotificationSound(){
  }catch(error){console.warn("Notification sound could not play:",error);}
 }
 function showDesktopNotification(notification){
- if(!alertsEnabled||!notificationPreferences.browser||!("Notification"in window)||Notification.permission!=="granted")return;
+ if(!notificationPreferences.browser||!("Notification"in window)||Notification.permission!=="granted")return;
  try{
   const popup=new Notification(notification.title||"Mubeezi Dating",{
    body:notification.body||"You have a new notification.",tag:String(notification.id||"mubeezi-notification")

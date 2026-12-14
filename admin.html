@@ -43,10 +43,12 @@ const statusBox=document.getElementById("status");
 const adminPanel=document.getElementById("adminPanel");
 const results=document.getElementById("results");
 const contactResults=document.getElementById("contactResults");
+let adminUser=null;
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function start(){
  const {data:{session},error}=await db.auth.getSession();
  if(error||!session){statusBox.textContent="Please sign in with your administrator account first. Then open this private page again.";return;}
+ adminUser=session.user;
  const {data:allowed,error:checkError}=await db.rpc("mubeezi_admin_check");
  if(checkError||allowed!==true){statusBox.textContent="Access denied. This signed-in account is not the administrator. Your current account has been kept signed in. To return to Admin, sign out and sign in with the original administrator name and PIN.";return;}
  statusBox.textContent="Administrator verified. You can manage Premium memberships and review contact messages.";
@@ -56,7 +58,7 @@ async function start(){
 async function loadContactMessages(){
  contactResults.textContent="Loading contact messages…";
  const {data,error}=await db.from("contact_messages")
-  .select("id,name,email,reason,subject,message,created_at")
+  .select("id,user_id,name,email,reason,subject,message,created_at,status")
   .order("created_at",{ascending:false}).limit(100);
  if(error){
   contactResults.textContent="Could not load contact messages: "+error.message+". Check that you have run the contact-messages SQL setup.";
@@ -65,9 +67,23 @@ async function loadContactMessages(){
  if(!data||!data.length){contactResults.textContent="No contact messages have been submitted yet.";return;}
  contactResults.innerHTML=data.map(item=>{
   const when=item.created_at?new Date(item.created_at).toLocaleString():"Date not available";
-  return '<article class="member"><h3>'+safe(item.subject||"No subject")+'</h3><div class="muted"><strong>From:</strong> '+safe(item.name)+'<br><strong>Email:</strong> <a href="mailto:'+safe(item.email)+'">'+safe(item.email)+'</a><br><strong>Reason:</strong> '+safe(item.reason)+'<br><strong>Received:</strong> '+safe(when)+'</div><p style="white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 0">'+safe(item.message)+'</p><div class="member-controls"><a href="mailto:'+safe(item.email)+'?subject='+encodeURIComponent("Re: "+(item.subject||"Your Mubeezi Dating enquiry"))+'" style="display:inline-block;background:#d71945;color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:bold">Reply by email</a></div></article>';
+  const replyControl=item.user_id
+   ? '<label class="muted" for="contact-reply-'+safe(item.id)+'">Reply to this member in Mubeezi Inbox</label><textarea id="contact-reply-'+safe(item.id)+'" rows="3" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;margin-top:7px" placeholder="Write your reply..."></textarea><div class="member-controls"><button type="button" onclick="replyToContact(\''+safe(item.id)+'\',\''+safe(item.user_id)+'\')">Send reply to member inbox</button><a href="messages.html?user='+encodeURIComponent(item.user_id)+'" style="display:inline-block;padding:10px 14px;color:#d71945;font-weight:bold">Open conversation</a></div>'
+   : '<div class="member-controls"><a href="mailto:'+safe(item.email)+'?subject='+encodeURIComponent("Re: "+(item.subject||"Your Mubeezi Dating enquiry"))+'" style="display:inline-block;background:#d71945;color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:bold">Reply by email</a></div><p class="muted">This sender is not linked to a Mubeezi account. Email reply opens your email application.</p>';
+  return '<article class="member"><h3>'+safe(item.subject||"No subject")+'</h3><div class="muted"><strong>From:</strong> '+safe(item.name)+'<br><strong>Email:</strong> <a href="mailto:'+safe(item.email)+'">'+safe(item.email)+'</a><br><strong>Reason:</strong> '+safe(item.reason)+'<br><strong>Received:</strong> '+safe(when)+'</div><p style="white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 0">'+safe(item.message)+'</p>'+replyControl+'</article>';
  }).join("");
 }
+async function replyToContact(contactId,recipientId){
+ const field=document.getElementById("contact-reply-"+contactId);
+ const content=field?.value.trim();
+ if(!content){alert("Write a reply first.");return;}
+ if(!confirm("Send this reply to the member's Mubeezi Inbox?"))return;
+ const {error}=await db.from("messages").insert({sender_id:adminUser.id,recipient_id:recipientId,content});
+ if(error){alert("Reply could not be sent: "+error.message);return;}
+ field.value="";
+ alert("Your reply has been sent to the member's Mubeezi Inbox.");
+}
+window.replyToContact=replyToContact;
 async function searchMembers(){
  results.textContent="Searching…";
  const {data,error}=await db.rpc("mubeezi_admin_search_members",{search_term:document.getElementById("search").value.trim()});

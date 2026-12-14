@@ -138,6 +138,17 @@ function renderChats(){
         <div class="chat-preview ${c.unread?"unread":""}">${esc(preview)}</div>
         <div class="chat-presence"><span class="presence-dot ${presence==="Online"?"online":""}"></span><span>${esc(presence)}</span></div>
       </div>${c.unread?`<span class="unread-badge">${c.unread>99?"99+":c.unread}</span>`:""}`;
+    const blockBtn=document.createElement("button");
+    blockBtn.type="button"; blockBtn.textContent="Block"; blockBtn.style.cssText="border:0;border-radius:18px;background:#a61b35;color:#fff;padding:8px 12px;font-weight:bold;cursor:pointer;flex:0 0 auto";
+    blockBtn.addEventListener("click",async ev=>{
+      ev.preventDefault(); ev.stopPropagation();
+      if(!confirm("Block "+c.name+"? Your previous conversation will remain visible, but neither of you can send new messages."))return;
+      blockBtn.disabled=true;blockBtn.textContent="Blocking…";
+      const {error}=await db.from("blocked_members").insert({blocker_id:currentUser.id,blocked_id:c.otherId});
+      if(error){console.error(error);alert("Could not block this member: "+error.message);blockBtn.disabled=false;blockBtn.textContent="Block";return;}
+      blockBtn.textContent="Blocked";
+    });
+    a.appendChild(blockBtn);
     chatList.appendChild(a);
   });
 }

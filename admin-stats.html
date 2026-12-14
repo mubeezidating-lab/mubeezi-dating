@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#d71945">
+<title>Private Member Statistics | Mubeezi Dating</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff5f7;color:#292929;font-family:Arial,sans-serif}
+header{background:#a91035;color:#fff;text-align:center;padding:25px 15px}header h1{margin:0;font-size:25px}header p{margin:8px 0 0}
+main{max-width:1050px;margin:25px auto;padding:0 15px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+a,.refresh{display:inline-block;text-decoration:none;border:0;border-radius:22px;padding:11px 16px;background:#d71945;color:#fff;font-weight:bold;cursor:pointer}
+#status{padding:13px;border-radius:9px;background:#fce4ec;color:#8d1230;margin-bottom:18px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.card{background:#fff;padding:20px;border-radius:14px;box-shadow:0 3px 14px #0000000d;border:1px solid #f2dce2}
+.card h2{font-size:14px;color:#76616a;margin:0 0 12px}.number{font-size:34px;font-weight:800;color:#b9153d;line-height:1.1}.note{font-size:12px;color:#888;margin-top:10px;line-height:1.5}
+.card.untracked .number{font-size:21px;color:#777}
+footer{text-align:center;color:#888;font-size:12px;padding:25px}
+</style>
+</head>
+<body>
+<header><h1>🔐 Mubeezi Dating — Private Statistics</h1><p>Administrator-only membership overview</p></header>
+<main>
+<div class="top"><a href="admin.html">← Back to Admin</a><button class="refresh" id="refreshButton">Refresh statistics</button></div>
+<div id="status">Verifying administrator access…</div>
+<section class="grid" id="statsGrid" hidden>
+<div class="card"><h2>Total registered members</h2><div class="number" id="total">—</div><p class="note">Profiles recorded in Mubeezi Dating.</p></div>
+<div class="card"><h2>Free members</h2><div class="number" id="free">—</div><p class="note">Members without a currently active Premium plan.</p></div>
+<div class="card"><h2>Premium members</h2><div class="number" id="premium">—</div><p class="note">Premium plans that have not expired.</p></div>
+<div class="card"><h2>Active accounts</h2><div class="number" id="active">—</div><p class="note">Profiles marked active in the database.</p></div>
+<div class="card"><h2>Blocked members</h2><div class="number" id="blocked">—</div><p class="note">Unique member accounts blocked by at least one member.</p></div>
+<div class="card"><h2>Expired Premium members</h2><div class="number" id="expired">—</div><p class="note">Premium records whose expiry date has passed.</p></div>
+<div class="card"><h2>6-month Premium members</h2><div class="number" id="sixMonth">—</div><p class="note">Currently active six-month plans.</p></div>
+<div class="card"><h2>Yearly Premium members</h2><div class="number" id="yearly">—</div><p class="note">Currently active yearly plans.</p></div>
+<div class="card untracked"><h2>App installations</h2><div class="number">Not tracked</div><p class="note">Install tracking has not been connected to the website/Android app yet.</p></div>
+<div class="card untracked"><h2>Signed-out members</h2><div class="number">Not tracked</div><p class="note">A signed-out session is not stored as a member status. Sign-out event tracking must be added to measure this.</p></div>
+</section>
+</main>
+<footer>Private administrator area. Keep this page and your administrator account credentials confidential.</footer>
+<script>
+const SUPABASE_URL="https://xxtlcdvuiyrdufzvzeob.supabase.co";
+const SUPABASE_KEY="sb_publishable_KOs2uLOuyzOVLhg9H5gJJw_1pUYvlsU";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const statusBox=document.getElementById("status");
+const grid=document.getElementById("statsGrid");
+function put(id,value){document.getElementById(id).textContent=Number(value||0).toLocaleString();}
+async function loadStats(){
+  const {data:{session},error:sessionError}=await db.auth.getSession();
+  if(sessionError||!session){statusBox.textContent="Access denied. Sign in with the administrator account.";grid.hidden=true;return;}
+  const {data:allowed,error:checkError}=await db.rpc("mubeezi_admin_check");
+  if(checkError||allowed!==true){statusBox.textContent="Access denied. This page is reserved for the administrator.";grid.hidden=true;return;}
+  statusBox.textContent="Loading secure membership statistics…";
+  const {data,error}=await db.rpc("mubeezi_admin_member_statistics");
+  if(error){statusBox.textContent="Statistics could not be loaded. Run supabase-admin-statistics.sql in the Supabase SQL Editor. Database message: "+error.message;grid.hidden=true;return;}
+  put("total",data.total_members);put("free",data.free_members);put("premium",data.premium_members);
+  put("active",data.active_members);put("blocked",data.blocked_members);put("expired",data.expired_members);
+  put("sixMonth",data.six_month_members);put("yearly",data.yearly_members);
+  grid.hidden=false;statusBox.textContent="Administrator verified. Statistics updated: "+new Date().toLocaleString()+".";
+}
+document.getElementById("refreshButton").addEventListener("click",loadStats);
+loadStats();
+</script>
+</body>
+</html>

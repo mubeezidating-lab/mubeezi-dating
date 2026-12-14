@@ -34,7 +34,7 @@ a{color:var(--red);font-weight:700;text-decoration:none}.submit{width:100%;heigh
 <label for="confirmPin">Confirm your PIN</label><input id="confirmPin" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{6}" maxlength="6" minlength="6" placeholder="Enter the same PIN" required>
 <p class="pin-help">Remember your PIN. You will need the same names and PIN whenever you return. Do not use an easy PIN such as 123456 or your birth year.</p>
 <label class="terms"><input id="terms" type="checkbox" required><span>I agree to the <a href="terms-and-conditions.html" target="_blank" rel="noopener">Terms and Conditions</a> and <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>. I confirm that I am at least 18 years old.</span></label>
-<button class="submit" id="submitButton" type="submit">Create account / Continue</button>
+<button class="submit" id="submitButton" type="submit" disabled>Checking existing account...</button>
 <div id="message" class="message" role="status" aria-live="polite"></div>
 </form>
 </section>
@@ -52,8 +52,30 @@ function accountEmail(given,surname){
  const slug=(given+"."+surname).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9.]/g,"").replace(/\.+/g,".").replace(/^\.|\.$/g,"");
  return slug+"@members.mubeezi.invalid";
 }
+button.disabled=true;
+(async()=>{
+ try{
+  const {data,error}=await client.auth.getSession(); if(error)throw error;
+  const current=data?.session?.user;
+  if(current){
+   showMessage("An account is already signed in on this device. Mubeezi will keep that account signed in and will not create or switch to another account.","success");
+   let destination="my-profile.html";
+   if(current.id==="40e7b132-230d-42cf-ac05-e24ad2253c6d") destination="admin.html";
+   else {const {data:profile}=await client.from("profiles").select("profile_completed,onboarding_completed").eq("id",current.id).maybeSingle();destination=(profile?.profile_completed||profile?.onboarding_completed)?"my-profile.html":"complete-profile.html";}
+   button.textContent="Opening your existing account..."; location.replace(destination); return;
+  }
+  button.disabled=false; button.textContent="Create account / Continue";
+ }catch(err){showMessage("We could not check your existing sign-in. Please refresh and try again. "+(err?.message||""),"error");button.disabled=true;button.textContent="Account check unavailable";}
+})();
 form.addEventListener("submit",async e=>{
  e.preventDefault();message.className="message";
+ const currentSession=await client.auth.getSession();
+ if(currentSession.error){showMessage("Could not verify your current sign-in. Please try again.","error");return;}
+ if(currentSession.data?.session?.user){
+  showMessage("You are already signed in. We will not create or switch accounts on this device.","error");
+  const existing=currentSession.data.session.user;
+  location.replace(existing.id==="40e7b132-230d-42cf-ac05-e24ad2253c6d"?"admin.html":"my-profile.html"); return;
+ }
  const given=cleanName(document.getElementById("givenName").value),surname=cleanName(document.getElementById("surname").value);
  const pin=document.getElementById("pin").value,confirmPin=document.getElementById("confirmPin").value;
  if(!given||!surname){showMessage("Enter both your given name and surname.","error");return}

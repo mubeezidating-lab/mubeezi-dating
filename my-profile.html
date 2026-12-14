@@ -283,12 +283,14 @@ async function loadMyProfile() {
         if (sessionError) throw sessionError;
 
         const user = sessionData.session && sessionData.session.user;
-        const signOutLink = document.getElementById("memberSignOutLink");
-        if (signOutLink && user.id === "40e7b132-230d-42cf-ac05-e24ad2253c6d") signOutLink.hidden = true;
         if (!user) {
             location.href = "login.html";
             return;
         }
+
+        const signOutLink = document.getElementById("memberSignOutLink");
+        const { data: isAdmin } = await db.rpc("mubeezi_admin_check");
+        if (signOutLink && isAdmin === true) signOutLink.remove();
 
         const { data: profile, error } = await db
             .from("profiles")

@@ -45,7 +45,7 @@ async function start(){
  const {data:{session},error}=await db.auth.getSession();
  if(error||!session){statusBox.textContent="Please sign in with your administrator account first. Then open this private page again.";return;}
  const {data:allowed,error:checkError}=await db.rpc("mubeezi_admin_check");
- if(checkError||allowed!==true){statusBox.textContent="Access denied. This account is not authorized to use Mubeezi Dating Admin.";await db.auth.signOut();return;}
+ if(checkError||allowed!==true){statusBox.textContent="Access denied. This signed-in account is not the administrator. Your current account has been kept signed in. To return to Admin, sign out and sign in with the original administrator name and PIN.";return;}
  statusBox.textContent="Administrator verified. You can manage Premium memberships.";
  adminPanel.classList.remove("hidden");
 }

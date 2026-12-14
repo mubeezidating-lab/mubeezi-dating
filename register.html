@@ -1,170 +1,98 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#e91e63">
-  <title>Create Account | Mubeezi Dating</title>
-  <style>
-    :root{--pink:#e91e63;--red:#d71945;--ink:#29232a;--muted:#746b73;--line:#eadfe5;--bg:#fff7fa}
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:linear-gradient(135deg,#fff7fa,#ffe7ef);display:flex;align-items:center;justify-content:center;padding:24px}
-    .shell{width:100%;max-width:460px}
-    .brand{text-align:center;margin-bottom:20px}
-    .brand-mark{width:58px;height:58px;margin:0 auto 10px;border-radius:18px;background:linear-gradient(135deg,var(--red),var(--pink));display:grid;place-items:center;color:#fff;font-size:29px;box-shadow:0 10px 25px #e91e6333}
-    .brand h1{font-size:25px;letter-spacing:1.4px;margin:0;color:var(--red)}
-    .brand p{margin:7px 0 0;color:var(--muted);font-size:14px}
-    .panel{background:#fff;border:1px solid #f4dce6;border-radius:22px;padding:30px;box-shadow:0 18px 55px #8d34521a}
-    h2{margin:0 0 7px;font-size:24px}
-    .intro{margin:0 0 23px;color:var(--muted);font-size:14px;line-height:1.5}
-    label{display:block;font-size:13px;font-weight:700;margin:15px 0 7px}
-    input[type=email],input[type=password],input[type=text]{width:100%;height:48px;border:1px solid var(--line);border-radius:11px;padding:0 13px;font-size:15px;outline:none;background:#fff}
-    input:focus{border-color:var(--pink);box-shadow:0 0 0 3px #e91e6317}
-    .password-wrap{position:relative}
-    .password-wrap input{padding-right:78px}
-    .toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--pink);font-weight:700;cursor:pointer}
-    .hint{font-size:12px;color:var(--muted);margin:7px 0 0;line-height:1.45}
-    .terms{display:flex;gap:9px;align-items:flex-start;margin:18px 0;color:var(--muted);font-size:12px;line-height:1.5}
-    .terms input{margin-top:2px;accent-color:var(--pink)}
-    a{color:var(--pink);text-decoration:none;font-weight:700}
-    a:hover{text-decoration:underline}
-    .submit{width:100%;height:49px;border:0;border-radius:12px;background:linear-gradient(90deg,var(--red),var(--pink));color:#fff;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 8px 18px #e91e6330}
-    .submit:disabled{opacity:.65;cursor:wait}
-    .message{display:none;margin-top:15px;padding:12px;border-radius:10px;font-size:13px;line-height:1.5}
-    .message.error{display:block;background:#fff0f1;color:#a4142d;border:1px solid #ffd2d9}
-    .message.success{display:block;background:#effaf3;color:#176b37;border:1px solid #c9efd5}
-    .bottom{text-align:center;margin:19px 0 0;color:var(--muted);font-size:14px}
-    .legal{text-align:center;color:#887d85;font-size:11px;margin:18px 0 0;line-height:1.5}
-    @media(max-width:480px){body{padding:16px}.panel{padding:23px 20px;border-radius:18px}.brand h1{font-size:22px}}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#d71945">
+<title>Create Account | Mubeezi Dating</title>
+<style>
+:root{--red:#d71945;--pink:#fff1f4;--ink:#29242a;--muted:#77727b;--line:#f0dfe5}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:22px;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(135deg,#fff7fa,#ffe7ef);display:grid;place-items:center;color:var(--ink)}
+.shell{width:100%;max-width:440px}.brand{text-align:center;margin-bottom:20px}.heart{width:58px;height:58px;margin:0 auto 10px;border-radius:18px;background:var(--red);color:#fff;display:grid;place-items:center;font-size:30px}.brand h1{margin:0;color:var(--red);font-size:25px;letter-spacing:1px}.brand p{margin:7px 0;color:var(--muted);font-size:14px}
+.panel{background:#fff;border:1px solid #f4dce6;border-radius:20px;padding:28px;box-shadow:0 18px 55px #8d34521a}.panel h2{margin:0 0 8px;font-size:24px}.intro{margin:0 0 20px;color:var(--muted);font-size:14px;line-height:1.5}
+label{display:block;margin:15px 0 7px;font-size:13px;font-weight:700}input{width:100%;height:48px;padding:0 13px;border:1px solid var(--line);border-radius:10px;font-size:16px;outline:none}input:focus{border-color:var(--red);box-shadow:0 0 0 3px #d7194518}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pin-help{font-size:12px;color:var(--muted);line-height:1.5;margin:7px 0 0}
+.terms{display:flex;gap:9px;align-items:flex-start;margin:18px 0;color:var(--muted);font-size:12px;line-height:1.5}.terms input{width:16px;height:16px;margin-top:1px;flex:0 0 auto;accent-color:var(--red)}
+a{color:var(--red);font-weight:700;text-decoration:none}.submit{width:100%;height:49px;border:0;border-radius:11px;background:var(--red);color:#fff;font-size:16px;font-weight:700;cursor:pointer}.submit:disabled{opacity:.6;cursor:wait}
+.message{display:none;margin-top:14px;padding:12px;border-radius:9px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}.message.error{display:block;background:#fff0f1;color:#a4142d}.message.success{display:block;background:#effaf3;color:#176b37}
+.small{text-align:center;margin:17px 0 0;color:var(--muted);font-size:12px;line-height:1.5}.legal{text-align:center;color:#887d85;font-size:11px;margin:17px 0 0;line-height:1.5}
+@media(max-width:420px){body{padding:14px}.panel{padding:22px 18px}.names{grid-template-columns:1fr;gap:0}}
+</style>
 </head>
 <body>
-  <main class="shell">
-    <header class="brand">
-      <div class="brand-mark" aria-hidden="true">♥</div>
-      <h1>MUBEEZI DATING</h1>
-      <p>Connecting Hearts Worldwide</p>
-    </header>
-
-    <section class="panel">
-      <h2>Create your account</h2>
-      <p class="intro">Join Mubeezi Dating and start connecting with people around the world. You must be 18 or older to register.</p>
-
-      <form id="registerForm">
-        <label for="email">Email address</label>
-        <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required>
-
-        <label for="password">Create password</label>
-        <div class="password-wrap">
-          <input id="password" name="password" type="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required>
-          <button class="toggle" type="button" data-target="password">Show</button>
-        </div>
-        <p class="hint">Use at least 8 characters. Choose a password you do not use on other websites.</p>
-
-        <label for="confirmPassword">Confirm password</label>
-        <div class="password-wrap">
-          <input id="confirmPassword" name="confirmPassword" type="password" placeholder="Enter your password again" autocomplete="new-password" minlength="8" required>
-          <button class="toggle" type="button" data-target="confirmPassword">Show</button>
-        </div>
-
-        <label class="terms">
-          <input id="terms" type="checkbox" required>
-          <span>I agree to the <a href="terms-and-conditions.html" target="_blank" rel="noopener">Terms and Conditions</a> and <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>. I confirm that I am at least 18 years old.</span>
-        </label>
-
-        <button class="submit" id="submitButton" type="submit">Create account</button>
-        <div id="message" class="message" role="status" aria-live="polite"></div>
-      </form>
-
-      <p class="bottom">Already have an account? <a href="login.html">Log in</a></p>
-    </section>
-    <p class="legal">Create your account and start setting up your profile immediately. Mubeezi Dating is for adults aged 18 and over.</p>
-  </main>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    const SUPABASE_URL = "https://xxtlcdvuiyrdufzvzeob.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_KOs2uLOuyzOVLhg9H5gJJw_1pUYvlsU";
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-
-    const form = document.getElementById("registerForm");
-    const button = document.getElementById("submitButton");
-    const message = document.getElementById("message");
-
-    document.querySelectorAll(".toggle").forEach(toggle => {
-      toggle.addEventListener("click", () => {
-        const field = document.getElementById(toggle.dataset.target);
-        const reveal = field.type === "password";
-        field.type = reveal ? "text" : "password";
-        toggle.textContent = reveal ? "Hide" : "Show";
-      });
-    });
-
-    function showMessage(text, type) {
-      message.textContent = text;
-      message.className = "message " + type;
-    }
-
-    form.addEventListener("submit", async event => {
-      event.preventDefault();
-      message.className = "message";
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-      const confirmPassword = document.getElementById("confirmPassword").value;
-
-      if (password.length < 8) {
-        showMessage("Your password must contain at least 8 characters.", "error");
-        return;
-      }
-      if (password !== confirmPassword) {
-        showMessage("The passwords do not match. Please check them.", "error");
-        return;
-      }
-      if (!document.getElementById("terms").checked) {
-        showMessage("Please agree to the Terms and confirm that you are at least 18.", "error");
-        return;
-      }
-
-      button.disabled = true;
-      button.textContent = "Creating account…";
-
-      try {
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            // Confirmation must be disabled in Supabase Auth settings for an immediate session.
-            data: { registration_method: "email" }
-          }
-        });
-
-        if (error) throw error;
-
-        if (data.session && data.user) {
-          showMessage("Your account is ready. Taking you to complete your profile…", "success");
-          window.location.replace(new URL("complete-profile.html", window.location.href).href);
-          return;
-        }
-
-        // Supabase returns no session when email confirmation is still enabled.
-        showMessage(
-          "Your account was created, but Supabase is still requiring email confirmation. Turn OFF Confirm email in Supabase Authentication settings, then try registering again.",
-          "error"
-        );
-      } catch (error) {
-        let text = error.message || "We could not create your account. Please try again.";
-        if (/already registered|already exists|user already/i.test(text)) {
-          text = "An account with this email already exists. Please log in instead.";
-        } else if (/password/i.test(text) && /weak|short|length/i.test(text)) {
-          text = "Please choose a stronger password with at least 8 characters.";
-        }
-        showMessage(text, "error");
-      } finally {
-        button.disabled = false;
-        button.textContent = "Create account";
-      }
-    });
-  </script>
-
+<main class="shell">
+<header class="brand"><div class="heart">♥</div><h1>MUBEEZI DATING</h1><p>Connecting Hearts Worldwide</p></header>
+<section class="panel">
+<h2>Create your account</h2>
+<p class="intro">Enter your given name, surname and a private 6-digit PIN. Returning members use the same details to sign in. You must be at least 18 years old.</p>
+<form id="accountForm">
+<div class="names">
+<div><label for="givenName">Given name</label><input id="givenName" autocomplete="given-name" maxlength="40" required placeholder="Given name"></div>
+<div><label for="surname">Surname</label><input id="surname" autocomplete="family-name" maxlength="40" required placeholder="Surname"></div>
+</div>
+<label for="pin">Choose a 6-digit PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{6}" maxlength="6" minlength="6" placeholder="••••••" required>
+<label for="confirmPin">Confirm your PIN</label><input id="confirmPin" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{6}" maxlength="6" minlength="6" placeholder="Enter the same PIN" required>
+<p class="pin-help">Remember your PIN. You will need the same names and PIN whenever you return. Do not use an easy PIN such as 123456 or your birth year.</p>
+<label class="terms"><input id="terms" type="checkbox" required><span>I agree to the <a href="terms-and-conditions.html" target="_blank" rel="noopener">Terms and Conditions</a> and <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>. I confirm that I am at least 18 years old.</span></label>
+<button class="submit" id="submitButton" type="submit">Create account / Continue</button>
+<div id="message" class="message" role="status" aria-live="polite"></div>
+</form>
+</section>
+<p class="legal">No email address or Google account is required. Your PIN protects access to your Mubeezi Dating account.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://xxtlcdvuiyrdufzvzeob.supabase.co";
+const SUPABASE_KEY="sb_publishable_KOs2uLOuyzOVLhg9H5gJJw_1pUYvlsU";
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const form=document.getElementById("accountForm"),button=document.getElementById("submitButton"),message=document.getElementById("message");
+function showMessage(text,type){message.textContent=text;message.className="message "+type}
+function cleanName(v){return v.trim().replace(/\s+/g," ")}
+function accountEmail(given,surname){
+ const slug=(given+"."+surname).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9.]/g,"").replace(/\.+/g,".").replace(/^\.|\.$/g,"");
+ return slug+"@members.mubeezi.invalid";
+}
+form.addEventListener("submit",async e=>{
+ e.preventDefault();message.className="message";
+ const given=cleanName(document.getElementById("givenName").value),surname=cleanName(document.getElementById("surname").value);
+ const pin=document.getElementById("pin").value,confirmPin=document.getElementById("confirmPin").value;
+ if(!given||!surname){showMessage("Enter both your given name and surname.","error");return}
+ if(!/^\d{6}$/.test(pin)){showMessage("Your PIN must contain exactly 6 digits.","error");return}
+ if(pin!==confirmPin){showMessage("The PINs do not match. Please enter them again.","error");return}
+ if(!document.getElementById("terms").checked){showMessage("Please accept the terms and confirm that you are at least 18.","error");return}
+ const email=accountEmail(given,surname);
+ if(email.startsWith("@")){showMessage("Please enter valid names using letters.","error");return}
+ button.disabled=true;button.textContent="Please wait...";
+ try{
+   // First try to sign in. If this name has no account yet, create it.
+   const signed=await client.auth.signInWithPassword({email,password:pin});
+   if(!signed.error&&signed.data.user){
+     showMessage("Welcome back! Opening your account...","success");
+     const {data:profile}=await client.from("profiles").select("profile_completed,onboarding_completed").eq("id",signed.data.user.id).maybeSingle();
+     location.replace(profile?.profile_completed||profile?.onboarding_completed?"discover.html":"complete-profile.html");
+     return;
+   }
+   const authError=(signed.error?.message||"").toLowerCase();
+   if(!authError.includes("invalid login credentials")&&!authError.includes("user not found")){
+     throw signed.error||new Error("We could not sign you in. Please try again.");
+   }
+   const created=await client.auth.signUp({
+     email,password:pin,
+     options:{data:{given_name:given,surname,full_name:given+" "+surname,display_name:given+" "+surname,registration_method:"name_pin"}}
+   });
+   if(created.error)throw created.error;
+   if(created.data.session&&created.data.user){
+     showMessage("Your account has been created. Let's complete your profile...","success");
+     location.replace("complete-profile.html");return;
+   }
+   showMessage("Supabase did not create an active session. In Supabase Dashboard, open Authentication → Sign In / Providers → Email and turn OFF Confirm email, then try again. No real email is used by this page.","error");
+ }catch(err){
+   let msg=err?.message||"We could not continue. Please try again.";
+   if(/already registered|already exists|email.*taken|user already/i.test(msg))msg="An account with these names already exists. Check your PIN and try again. Names must be unique on Mubeezi Dating.";
+   if(/password.*(weak|short|length)/i.test(msg))msg="The PIN was rejected by the authentication settings. Check the Supabase password policy.";
+   showMessage(msg,"error");
+ }finally{button.disabled=false;button.textContent="Create account / Continue"}
+});
+</script>
 </body>
 </html>

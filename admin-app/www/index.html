@@ -5,53 +5,143 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#a91035">
 <title>MUBEEZI ADIMN</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{color-scheme:light;--red:#d71945;--dark:#a91035;--bg:#fff5f7}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:#292929;font-family:Arial,sans-serif;min-height:100vh}
-header{background:linear-gradient(145deg,#a91035,#d71945);color:#fff;padding:30px 20px 28px;border-radius:0 0 26px 26px}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{width:46px;height:46px;border-radius:14px;background:#fff;color:#b9153d;display:grid;place-items:center;font-size:25px;font-weight:900}
-h1{font-size:23px;margin:0;letter-spacing:.3px}
-header p{margin:8px 0 0;color:#ffe4eb;font-size:13px}
-main{max-width:620px;margin:22px auto;padding:0 16px}
-.welcome{font-size:20px;font-weight:800;margin:0 0 6px}
-.sub{color:#76616a;font-size:13px;margin:0 0 20px;line-height:1.5}
-.tile{display:block;width:100%;text-align:left;background:#fff;border:1px solid #f1d6df;border-radius:17px;padding:19px;margin:13px 0;box-shadow:0 5px 18px #7e163010;color:#292929;text-decoration:none}
-.tile:active{transform:scale(.99)}
-.tiletop{display:flex;align-items:center;gap:13px}
-.tileicon{width:48px;height:48px;flex:0 0 48px;border-radius:14px;background:#ffe7ee;color:#b9153d;display:grid;place-items:center;font-size:23px}
-.tile h2{font-size:16px;margin:0 0 5px;color:#a91035}
-.tile p{font-size:12px;line-height:1.5;color:#71636a;margin:0}
-.arrow{margin-left:auto;color:#b9153d;font-size:22px}
-.section{font-size:12px;font-weight:800;color:#8d6672;letter-spacing:1px;margin:25px 0 10px}
-.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tool{display:block;background:#fff;border:1px solid #f1d6df;border-radius:13px;padding:14px 12px;text-decoration:none;color:#a91035;font-size:13px;font-weight:700}
-.tool span{display:block;color:#76616a;font-size:11px;font-weight:400;margin-top:5px}
-footer{text-align:center;padding:28px 15px 35px;color:#927d84;font-size:11px}
+:root{--red:#d71945;--dark:#a91035;--bg:#fff5f7;--ink:#292329}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif;min-height:100vh}
+header{background:linear-gradient(145deg,#920d2d,#d71945);color:white;padding:19px 17px 22px;border-radius:0 0 24px 24px}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:45px;height:45px;border-radius:13px;background:#fff;padding:5px}.brand h1{font-size:20px;margin:0}.brand p{font-size:11px;color:#ffe4eb;margin:5px 0 0}
+main{max-width:650px;margin:18px auto;padding:0 14px 35px}.panel{background:#fff;border:1px solid #f0d5dd;border-radius:16px;padding:16px;margin:13px 0;box-shadow:0 4px 15px #7e16300b}
+h2{font-size:17px;color:var(--dark);margin:0 0 10px}.muted{font-size:12px;color:#786a70;line-height:1.5}
+input{width:100%;padding:13px;border:1px solid #e5cbd3;border-radius:10px;font-size:16px;margin:7px 0;background:#fff}
+button,.btn{border:0;border-radius:10px;padding:12px 14px;background:var(--red);color:#fff;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none;display:inline-block}
+button.secondary,.btn.secondary{background:#5d5156}button.danger{background:#a91035}button:disabled{opacity:.5}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#fff;border:1px solid #f0d5dd;border-radius:13px;padding:14px;text-decoration:none;color:var(--dark);font-weight:800;font-size:13px;min-height:88px}
+.tile span{display:block;font-size:11px;font-weight:400;color:#76676d;line-height:1.4;margin-top:7px}
+.member{border:1px solid #f0d5dd;border-radius:12px;padding:13px;margin:10px 0}.member strong{color:var(--dark);font-size:14px}.member .meta{font-size:12px;line-height:1.6;color:#6d6267;margin-top:6px}
+.badge{display:inline-block;background:#f1e8eb;padding:3px 8px;border-radius:20px;font-size:10px}.good{background:#e3f5e9;color:#176b35}.bad{background:#ffe3e9;color:#a91035}
+#status{padding:11px;background:#fce4ec;color:#8d1230;border-radius:10px;font-size:12px;line-height:1.5;margin:12px 0}
+.hidden{display:none!important}.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{background:#fff7f9;border-radius:11px;padding:12px}.stat b{display:block;color:#a91035;font-size:21px}.stat small{font-size:10px;color:#75676d}
+footer{text-align:center;color:#927d84;font-size:10px;padding:18px}
+#splash{position:fixed;inset:0;z-index:20;background:linear-gradient(150deg,#8f0b2b,#d71945);color:white;display:flex;align-items:center;justify-content:center;text-align:center;transition:opacity .4s}
+.splashInner{padding:25px}.splashLogo{width:108px;height:108px;background:white;border-radius:28px;padding:13px;margin:0 auto 22px;box-shadow:0 10px 35px #4b001c55}.splashInner h1{font-size:25px;letter-spacing:1px;margin:0}.splashInner p{font-size:13px;color:#ffe0e8;letter-spacing:2px;margin-top:10px}.loader{width:30px;height:30px;border:3px solid #ffffff55;border-top-color:white;border-radius:50%;margin:28px auto 0;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:360px){.tiles{grid-template-columns:1fr}.brand h1{font-size:18px}}
 </style>
 </head>
 <body>
-<header>
- <div class="brand"><div class="logo">M</div><div><h1>MUBEEZI ADIMN</h1><p>Private administration application</p></div></div>
-</header>
+<div id="splash"><div class="splashInner"><img class="splashLogo" src="app-icon.svg" alt="Mubeezi logo"><h1>MUBEEZI DATING ADMIN</h1><p>2027</p><div class="loader"></div></div></div>
+<header><div class="brand"><img class="logo" src="app-icon.svg" alt="Mubeezi"><div><h1>MUBEEZI ADIMN</h1><p>PRIVATE ADMINISTRATION APP</p></div></div></header>
 <main>
- <p class="welcome">Administrator dashboard</p>
- <p class="sub">Choose a section to manage Mubeezi Dating. Sign in with your administrator account when prompted.</p>
- <a class="tile" href="https://www.mubeezi.com/admin.html">
-  <div class="tiletop"><div class="tileicon">🔐</div><div><h2>MUBEEZI DATING ADMIN</h2><p>Manage member accounts, Premium access and administration.</p></div><span class="arrow">›</span></div>
- </a>
- <a class="tile" href="https://www.mubeezi.com/admin-stats.html">
-  <div class="tiletop"><div class="tileicon">📊</div><div><h2>MUBEEZI ANALYSIS</h2><p>Review membership totals, Premium plans and platform statistics.</p></div><span class="arrow">›</span></div>
- </a>
- <p class="section">ADMIN QUICK TOOLS</p>
- <div class="tools">
-  <a class="tool" href="https://www.mubeezi.com/my-inbox.html">✉️ Admin Inbox<span>Contact messages and replies</span></a>
-  <a class="tool" href="https://www.mubeezi.com/login.html">👤 Admin Sign In<span>Open account login</span></a>
-  <a class="tool" href="https://www.mubeezi.com/home.html">🌐 Dating Website<span>Open Mubeezi Dating</span></a>
-  <a class="tool" href="https://www.mubeezi.com/admin-stats.html">↻ Refresh Analysis<span>Reload statistics page</span></a>
- </div>
+<div id="status">Starting secure administrator app…</div>
+<section id="pinPanel" class="panel hidden">
+<h2>App security PIN</h2><p class="muted">Enter your private app PIN to continue. This is an additional app lock; Supabase administrator verification is still required.</p>
+<form id="pinForm"><input id="pin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Enter app PIN" required><button type="submit" style="width:100%">Unlock app</button></form>
+</section>
+<section id="loginPanel" class="panel hidden">
+<h2>Administrator sign in</h2><p class="muted">Sign in using the administrator account already registered in Mubeezi Dating.</p>
+<form id="loginForm"><input id="email" type="email" autocomplete="username" placeholder="Administrator email" required><input id="password" type="password" autocomplete="current-password" placeholder="Account password" required><button type="submit" style="width:100%">Sign in securely</button></form>
+</section>
+<section id="dashboard" class="hidden">
+<div class="panel"><h2>Welcome, Administrator</h2><p class="muted">Manage members and monitor Mubeezi Dating from this device.</p><div class="actions"><button id="refreshAll" class="secondary">↻ Refresh dashboard</button><button id="signOut" class="danger">Sign out</button></div></div>
+<div class="tiles">
+<a class="tile" href="https://www.mubeezi.com/admin.html">🔐 DATING ADMIN<span>Open full administration and Premium management</span></a>
+<a class="tile" href="https://www.mubeezi.com/admin-stats.html">📊 MUBEEZI ANALYSIS<span>Membership statistics and performance</span></a>
+<a class="tile" href="https://www.mubeezi.com/my-inbox.html">✉️ ADMIN INBOX<span>Contact messages and member replies</span></a>
+<a class="tile" href="https://www.mubeezi.com/blocked-members.html">🚫 BLOCKED MEMBERS<span>Open the blocked members page</span></a>
+</div>
+<div class="panel"><h2>Quick analysis</h2><div id="stats" class="stats"><div class="stat"><b>—</b><small>Members</small></div><div class="stat"><b>—</b><small>Premium</small></div></div></div>
+<div class="panel"><h2>Search and block members</h2><p class="muted">Search by member name, username or email where supported. Review the result before blocking.</p>
+<form id="searchForm"><input id="search" type="search" placeholder="Enter name or username" autocomplete="off"><button type="submit" style="width:100%">Search members</button></form>
+<div id="results" class="muted" style="margin-top:12px">Enter a search term to find a member.</div></div>
+</section>
+<footer>Authorized administrator use only · MUBEEZI DATING ADMIN 2027</footer>
 </main>
-<footer>Authorized administrator use only.<br>MUBEEZI DATING · Connecting Hearts Worldwide</footer>
-</body>
-</html>
+<script>
+const SUPABASE_URL="https://xxtlcdvuiyrdufzvzeob.supabase.co";
+const SUPABASE_KEY="sb_publishable_KOs2uLOuyzOVLhg9H5gJJw_1pUYvlsU";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const PIN_HASH="lCQeY3m8gWtvZyRn6dGmbKJX4oMI05IijfyYHBlFIaY=";
+const PIN_SALT="MUBEEZI-ADMIN-APP-LOCK-2027-v1";
+const $=id=>document.getElementById(id);
+const statusBox=$("status");
+let adminUser=null;
+function show(id){["pinPanel","loginPanel","dashboard"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
+function msg(t){statusBox.textContent=t;}
+function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function b64(bytes){return btoa(String.fromCharCode(...new Uint8Array(bytes)));}
+async function validPin(value){
+ const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(value),"PBKDF2",false,["deriveBits"]);
+ const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(PIN_SALT),iterations:200000,hash:"SHA-256"},key,256);
+ return b64(bits)===PIN_HASH;
+}
+async function verifyAdmin(){
+ const {data,error}=await db.rpc("mubeezi_admin_check");
+ if(error||data!==true){throw new Error("This account is not authorized as the Mubeezi administrator.");}
+ const {data:sessionData}=await db.auth.getSession();
+ adminUser=sessionData.session.user;
+ show("dashboard");msg("Administrator verified. You can now search and block members.");
+ await refreshStats();
+}
+async function boot(){
+ try{
+  const {data,error}=await db.auth.getSession();
+  if(error)throw error;
+  if(data.session){
+   try{await verifyAdmin();}catch(e){await db.auth.signOut();show("loginPanel");msg(e.message);}
+  }else{show("pinPanel");msg("Enter your app PIN to unlock the administrator sign-in.");}
+ }catch(e){show("pinPanel");msg("Could not connect. Check your internet connection and try again. "+e.message);}
+}
+$("pinForm").addEventListener("submit",async e=>{
+ e.preventDefault();const value=$("pin").value;
+ try{if(await validPin(value)){show("loginPanel");msg("App unlocked. Now sign in with your authorized administrator account.");$("pin").value="";}
+ else{msg("Incorrect app PIN. Please try again.");$("pin").value="";}}
+ catch(err){msg("This device does not support secure PIN verification.");}
+});
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();msg("Signing in and checking administrator permissions…");
+ const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+ if(error){msg("Sign-in failed: "+error.message);return;}
+ try{await verifyAdmin();}catch(err){await db.auth.signOut();show("loginPanel");msg("Access denied: "+err.message);}
+});
+async function refreshStats(){
+ $("stats").innerHTML='<div class="stat"><b>…</b><small>Loading members</small></div><div class="stat"><b>…</b><small>Loading Premium</small></div>';
+ const {data,error}=await db.rpc("mubeezi_admin_member_statistics");
+ if(error){$("stats").innerHTML='<div class="muted">Statistics unavailable: '+safe(error.message)+'</div>';return;}
+ $("stats").innerHTML='<div class="stat"><b>'+safe(data.total_members??0)+'</b><small>Total members</small></div><div class="stat"><b>'+safe(data.premium_members??0)+'</b><small>Active Premium</small></div><div class="stat"><b>'+safe(data.active_members??0)+'</b><small>Active accounts</small></div><div class="stat"><b>'+safe(data.blocked_members??0)+'</b><small>Blocked members</small></div>';
+}
+async function searchMembers(){
+ const term=$("search").value.trim();if(!term){$("results").textContent="Please enter a name or username.";return;}
+ $("results").textContent="Searching members…";
+ const {data,error}=await db.rpc("mubeezi_admin_search_members",{search_term:term});
+ if(error){$("results").textContent="Member search failed: "+error.message;return;}
+ if(!data?.length){$("results").textContent="No matching members found.";return;}
+ const ids=data.map(m=>m.id).filter(Boolean);
+ const blockedSet=new Set();
+ if(ids.length){const {data:blocks}=await db.from("blocked_members").select("blocked_id").eq("blocker_id",adminUser.id).in("blocked_id",ids);(blocks||[]).forEach(b=>blockedSet.add(b.blocked_id));}
+ $("results").innerHTML=data.map(m=>{
+ const name=m.display_name||m.full_name||m.username||"Member";const blocked=blockedSet.has(m.id);
+ return '<article class="member"><strong>'+safe(name)+'</strong><div class="meta">Username: '+safe(m.username||"Not set")+'<br>Country: '+safe(m.country||"Not set")+'<br>Member ID: '+safe(m.id)+'<br>Status: <span class="badge '+(blocked?'bad':'good')+'">'+(blocked?'Blocked by admin':'Not blocked by admin')+'</span></div><div class="actions">'+(blocked?'<button class="secondary" data-unblock="'+safe(m.id)+'">Unblock member</button>':'<button class="danger" data-block="'+safe(m.id)+'">Block member</button>')+'</div></article>';
+ }).join("");
+ $("results").querySelectorAll("[data-block]").forEach(btn=>btn.addEventListener("click",()=>blockMember(btn.dataset.block)));
+ $("results").querySelectorAll("[data-unblock]").forEach(btn=>btn.addEventListener("click",()=>unblockMember(btn.dataset.unblock)));
+}
+async function blockMember(id){
+ if(!confirm("Block this member from the administrator account? Please confirm you selected the correct member."))return;
+ const {error}=await db.from("blocked_members").insert({blocker_id:adminUser.id,blocked_id:id});
+ if(error){alert("Could not block member: "+error.message);return;}
+ alert("Member blocked successfully.");await searchMembers();await refreshStats();
+}
+async function unblockMember(id){
+ if(!confirm("Remove the administrator block for this member?"))return;
+ const {error}=await db.from("blocked_members").delete().eq("blocker_id",adminUser.id).eq("blocked_id",id);
+ if(error){alert("Could not unblock member: "+error.message);return;}
+ alert("Member unblocked.");await searchMembers();await refreshStats();
+}
+$("searchForm").addEventListener("submit",e=>{e.preventDefault();searchMembers();});
+$("refreshAll").addEventListener("click",async()=>{await refreshStats();if($("search").value.trim())await searchMembers();msg("Dashboard refreshed.");});
+$("signOut").addEventListener("click",async()=>{if(!confirm("Sign out of MUBEEZI ADIMN?"))return;await db.auth.signOut();adminUser=null;show("pinPanel");msg("You have signed out.");});
+setTimeout(()=>{const s=$("splash");s.style.opacity="0";setTimeout(()=>s.remove(),450);},2200);
+boot();
+</script>
+</body></html>

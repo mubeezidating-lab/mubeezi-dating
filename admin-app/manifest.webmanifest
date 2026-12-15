@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Mubeezi Dating Admin",
+  "short_name": "Mubeezi Admin",
+  "description": "Private Mubeezi Dating administration and analysis app.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff5f7",
+  "theme_color": "#a91035",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "appId": "com.mubeezi.admin",
+  "appName": "MUBEEZI ADIMN",
+  "webDir": "www",
+  "server": {
+    "allowNavigation": [
+      "www.mubeezi.com",
+      "mubeezi.com"
+    ]
+  },
+  "android": {
+    "backgroundColor": "#fff5f7"
+  }
+}

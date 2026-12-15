@@ -1,0 +1,55 @@
+name: Build MUBEEZI ADIMN APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "admin-app/**"
+      - ".github/workflows/build-admin-apk.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install app dependencies
+        working-directory: admin-app
+        run: npm install
+
+      - name: Generate Android project
+        working-directory: admin-app
+        run: npx cap add android
+
+      - name: Copy web app into Android project
+        working-directory: admin-app
+        run: npx cap sync android
+
+      - name: Build installable APK
+        working-directory: admin-app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MUBEEZI-ADIMN-APK
+          path: admin-app/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

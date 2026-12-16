@@ -34,6 +34,9 @@ jobs:
       - name: Install image processing dependency
         run: python -m pip install Pillow
 
+      - name: Decode uploaded Mubeezi Admin icon
+        run: base64 -d admin-app/assets/mubeezi-admin-icon.jpg.b64 > admin-app/assets/icon.jpg
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
